@@ -1,7 +1,7 @@
 """ARQ simulator for COE4DK4 Lab 4: Stop-and-Wait, Go-Back-N and Selective Repeat in ONE event loop.
 Times are in ms. wr = 1 gives GBN, ws = wr = 1 gives S&W. No sequence wrap-around.
-Examples (curves drawn: S&W, GBN, and one SR curve per --wrs value):
-  python arq_sim.py --trace --run_length_ms 40 --ws 4 --wrs 3 --forced_losses 2:1
+Examples (curves drawn: S&W, GBN, and one SR curve per --wr value):
+  python arq_sim.py --trace --run_length_ms 40 --ws 4 --wr 3 --forced_losses 2:1
   python arq_sim.py --sweep ws --values 1 2 4 8 11 14 --plot fig.png
 """
 import argparse, heapq, random
