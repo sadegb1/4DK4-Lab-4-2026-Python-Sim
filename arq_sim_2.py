@@ -31,13 +31,15 @@ METRIC_LABELS = {
 def simulate(tm=1.0, td=2.0, ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.0,
              num_packets=None, timeout_ms=15.0, propagation_delay_ms=5.0,
              seed=400315188, run_length_ms=5e4, forced_losses=(), trace=False,
-             reservation_attempt_prob=0.5, reservation_mode="slotted-aloha"):
+             reservation_backoff_max=5, reservation_mode="slotted-aloha"):
     """Simulate two ARQ links sharing one forward channel.
 
     Finite transfers send num_packets frames per link; otherwise both links
-    are backlogged for run_length_ms. A reservation request retries each
-    minislot with probability reservation_attempt_prob. An outstanding request
-    or data-channel queue entry is not duplicated after a timeout.
+    are backlogged for run_length_ms. A newly eligible frame attempts in the
+    next reservation minislot. After a collision, each contender retries after
+    a uniformly random delay of 1 through reservation_backoff_max minislots.
+    An outstanding request or data-channel queue entry is not duplicated after
+    a timeout.
     """
     if ws < 1 or wr < 1:
         raise ValueError("ws and wr must be positive")
@@ -51,8 +53,8 @@ def simulate(tm=1.0, td=2.0, ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.
         raise ValueError("run_length_ms must be positive for backlogged sources")
     if not 0 <= data_error_prob < 1 or not 0 <= ack_error_prob < 1:
         raise ValueError("data and ACK error probabilities must be in [0, 1)")
-    if not 0 < reservation_attempt_prob <= 1:
-        raise ValueError("reservation_attempt_prob must be in (0, 1]")
+    if reservation_backoff_max < 2:
+        raise ValueError("reservation_backoff_max must be at least 2")
     if reservation_mode not in ("slotted-aloha", "scheduled"):
         raise ValueError("reservation_mode must be 'slotted-aloha' or 'scheduled'")
 
@@ -61,6 +63,7 @@ def simulate(tm=1.0, td=2.0, ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.
     event_queue = []
     reservation_queues = {link_id: deque() for link_id in LINK_IDS}
     pending_access = {link_id: set() for link_id in LINK_IDS}
+    retry_at_slot = {}
     data_queue = deque()
     data_channel_busy = False
     total_transmissions = 0
@@ -94,8 +97,6 @@ def simulate(tm=1.0, td=2.0, ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.
             return
         pending_access[link_id].add(seq)
         reservation_queues[link_id].append((seq, reason))
-        if trace:
-            print(f"{now:8.3f}  link {link_id} requests reservation for seq {seq} ({reason})")
 
     def fill_send_window(link_id, now):
         link = links[link_id]
@@ -112,6 +113,7 @@ def simulate(tm=1.0, td=2.0, ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.
             for seq in tuple(pending_access[link_id]):
                 if is_acknowledged(link_id, seq):
                     pending_access[link_id].discard(seq)
+                    retry_at_slot.pop((link_id, seq), None)
             valid = [(seq, reason) for seq, reason in queue
                      if not is_acknowledged(link_id, seq)]
             queue.clear()
@@ -240,8 +242,12 @@ def simulate(tm=1.0, td=2.0, ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.
                               "while waiting for MAC/data access; existing request retained")
                 elif wr == 1:
                     if trace:
-                        print(f"{now:8.3f}  link {link_id} TIMEOUT seq {seq}: "
-                              "Go-Back-N retransmits outstanding frames")
+                        recovery = (
+                            "Stop-and-Wait retries its outstanding frame"
+                            if ws == 1
+                            else "Go-Back-N retransmits outstanding frames"
+                        )
+                        print(f"{now:8.3f}  link {link_id} TIMEOUT seq {seq}: {recovery}")
                     for retry_seq in range(link["oldest_unacked"],
                                            link["next_new_seq"]):
                         link["last_tx_end_time"].pop(retry_seq, None)
@@ -259,19 +265,43 @@ def simulate(tm=1.0, td=2.0, ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.
             clean_pending_requests()
             if reservation_mode == "scheduled":
                 assigned_link = LINK_IDS[seq % len(LINK_IDS)]
+                if trace:
+                    for candidate in LINK_IDS:
+                        if not reservation_queues[candidate]:
+                            continue
+                        request_seq = reservation_queues[candidate][0][0]
+                        if candidate == assigned_link:
+                            print(f"{now:8.3f}  reservation minislot {seq + 1}: "
+                                  f"link {candidate} attempts reservation for seq {request_seq} "
+                                  "(scheduled)")
                 contenders = (
                     [assigned_link] if reservation_queues[assigned_link] else []
                 )
             else:
-                contenders = [
-                    candidate for candidate in LINK_IDS
-                    if reservation_queues[candidate]
-                    and random_generator.random() < reservation_attempt_prob
-                ]
+                contenders = []
+                for candidate in LINK_IDS:
+                    if not reservation_queues[candidate]:
+                        continue
+                    request_seq = reservation_queues[candidate][0][0]
+                    request_key = (candidate, request_seq)
+                    retry_slot = retry_at_slot.get(request_key)
+                    attempts = retry_slot is None or slot_index >= retry_slot
+                    if attempts:
+                        if trace:
+                            action = (
+                                f"retries reservation for seq {request_seq} "
+                                "(backoff expired)"
+                                if retry_slot is not None
+                                else f"attempts reservation for seq {request_seq}"
+                            )
+                            print(f"{now:8.3f}  reservation minislot {seq + 1}: "
+                                  f"link {candidate} {action}")
+                        contenders.append(candidate)
 
             if len(contenders) == 1:
                 granted_link = contenders[0]
                 granted_seq, reason = reservation_queues[granted_link].popleft()
+                retry_at_slot.pop((granted_link, granted_seq), None)
                 data_queue.append((granted_link, granted_seq, reason))
                 reservation_successes += 1
                 if trace:
@@ -281,7 +311,17 @@ def simulate(tm=1.0, td=2.0, ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.
                 reservation_collisions += 1
                 if trace:
                     print(f"{now:8.3f}  reservation minislot {seq + 1}: "
-                          f"collision between links {contenders}; requests retry")
+                          f"collision between links {contenders}")
+                for contender in contenders:
+                    request_seq = reservation_queues[contender][0][0]
+                    backoff = random_generator.randint(
+                        1, reservation_backoff_max
+                    )
+                    retry_at_slot[(contender, request_seq)] = slot_index + backoff
+                    if trace:
+                        print(f"{now:8.3f}  link {contender} backs off "
+                              f"{backoff} minislot(s), retries at minislot "
+                              f"{slot_index + backoff + 1}")
             else:
                 reservation_idle_slots += 1
                 if trace:
@@ -354,8 +394,8 @@ if __name__ == "__main__":
                         help="observation interval for backlogged sources")
     parser.add_argument("--propagation_delay_ms", type=float, default=5.0,
                         help="one-way propagation delay in milliseconds")
-    parser.add_argument("--reservation_attempt_prob", type=float, default=0.5,
-                        help="per-link attempt probability per reservation minislot")
+    parser.add_argument("--reservation_backoff_max", type=int, default=5,
+                        help="maximum random retry backoff in minislots (minimum is 1)")
     parser.add_argument("--reservation_mode", choices=["slotted-aloha", "scheduled"],
                         default="slotted-aloha",
                         help="slotted ALOHA or collision-free alternating baseline")
@@ -364,7 +404,7 @@ if __name__ == "__main__":
                         help="random seeds; include a group member's student ID")
     parser.add_argument("--sweep", choices=[
         "ws", "data_error_prob", "ack_error_prob", "timeout_ms", "num_packets",
-        "tm", "td", "reservation_attempt_prob",
+        "tm", "td", "reservation_backoff_max",
     ], help="parameter to sweep")
     parser.add_argument("--values", type=float, nargs="+",
                         help="x-axis values for --sweep")
@@ -388,7 +428,7 @@ if __name__ == "__main__":
         tm=args.tm,
         td=args.td,
         propagation_delay_ms=args.propagation_delay_ms,
-        reservation_attempt_prob=args.reservation_attempt_prob,
+        reservation_backoff_max=args.reservation_backoff_max,
         reservation_mode=args.reservation_mode,
     )
     curves = {
@@ -409,7 +449,7 @@ if __name__ == "__main__":
     sweep_name = args.sweep or "ws"
     default_value = getattr(args, sweep_name) if args.sweep else args.ws
     x_values = args.values or [default_value]
-    if sweep_name in ("ws", "num_packets"):
+    if sweep_name in ("ws", "num_packets", "reservation_backoff_max"):
         x_values = [int(value) for value in x_values]
 
     results = {
