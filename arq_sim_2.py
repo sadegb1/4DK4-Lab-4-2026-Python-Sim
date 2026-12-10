@@ -438,7 +438,7 @@ if __name__ == "__main__":
     }
     if args.trace:
         for curve_name, curve_params in curves.items():
-            print(f"\n===== {curve_name} =====")
+            print(f"\n{curve_name}")
             simulate(
                 **{**fixed_params, **curve_params},
                 seed=args.seeds[0],
