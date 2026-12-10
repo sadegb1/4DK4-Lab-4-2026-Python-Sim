@@ -1,144 +1,463 @@
-"""ARQ simulator for COE4DK4 Lab 4: Stop-and-Wait, Go-Back-N and Selective Repeat in ONE event loop.
-Times are in ms. wr = 1 gives GBN, ws = wr = 1 gives S&W. No sequence wrap-around.
-Examples (curves drawn: S&W, GBN, and one SR curve per --wr value):
-  python arq_sim.py --trace --run_length_ms 40 --ws 4 --wr 3 --forced_losses 2:1
-  python arq_sim.py --sweep ws --values 1 2 4 8 11 14 --plot fig.png
+"""Two-link ARQ simulator with a shared data channel and slotted-ALOHA reservations.
+
+Times are in ms. tm is the reservation-minislot duration; td is the data-frame
+transmission time. wr=1 gives GBN and ws=wr=1 gives Stop-and-Wait; wr>1 gives SR.
+Each data frame, including a retransmission, must first win a reservation.
+ACKs use dedicated reverse paths and retain propagation delay.
+
+Examples:
+  python arq_sim_2.py --trace --num_packets 4 --ws 4 --wr 1
+  python arq_sim_2.py --sweep ws --values 1 2 4 8 11 14 --plot fig.png
+  python arq_sim_2.py --sweep num_packets --values 10 20 50 --reservation_mode scheduled
 """
-import argparse, heapq, random
+import argparse
+import heapq
+import random
+from collections import deque
 
-# Event types. At equal times the smaller number happens first: tx ends, data arrives, ACK arrives, timeout.
-TX_END, DATA_ARRIVAL, ACK_ARRIVAL, TIMEOUT, START = 0, 1, 2, 3, 4
-METRIC_LABELS = dict(efficiency="Link efficiency", elapsed_ms="Mean transfer completion time (ms)",
-                     attempts_per_packet="Avg. transmission attempts per delivered packet")
+TX_END, DATA_ARRIVAL, ACK_ARRIVAL, TIMEOUT, RESERVATION_SLOT = range(5)
+LINK_IDS = (1, 2)
+METRIC_LABELS = {
+    "efficiency": "Shared data-channel efficiency",
+    "throughput_link_1": "Link 1 normalized throughput",
+    "throughput_link_2": "Link 2 normalized throughput",
+    "elapsed_ms": "Elapsed simulation or completion time (ms)",
+    "attempts_per_packet": "Avg. data transmission attempts per delivered frame",
+    "mean_delay_link_1": "Link 1 mean delay from ARQ eligibility (ms)",
+    "mean_delay_link_2": "Link 2 mean delay from ARQ eligibility (ms)",
+}
 
 
-def simulate(ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.0,
-             num_packets=None, timeout_ms=15.0, packet_time_ms=1.0, propagation_delay_ms=5.0,
-             seed=400315188, run_length_ms=5e4, forced_losses=(), trace=False):
-    """num_packets=None: backlogged source, run for run_length_ms. num_packets=int: finite transfer, run until
-    all are ACKed. forced_losses: strings like "2:1" = the 1st transmission attempt of seq 2 is lost."""
+def simulate(tm=1.0, td=2.0, ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.0,
+             num_packets=None, timeout_ms=15.0, propagation_delay_ms=5.0,
+             seed=400315188, run_length_ms=5e4, forced_losses=(), trace=False,
+             reservation_attempt_prob=0.5, reservation_mode="slotted-aloha"):
+    """Simulate two ARQ links sharing one forward channel.
+
+    Finite transfers send num_packets frames per link; otherwise both links
+    are backlogged for run_length_ms. A reservation request retries each
+    minislot with probability reservation_attempt_prob. An outstanding request
+    or data-channel queue entry is not duplicated after a timeout.
+    """
+    if ws < 1 or wr < 1:
+        raise ValueError("ws and wr must be positive")
+    if num_packets is not None and num_packets < 1:
+        raise ValueError("num_packets must be positive")
+    if tm <= 0 or td <= 0 or timeout_ms <= 0:
+        raise ValueError("tm, td, and timeout_ms must be positive")
+    if propagation_delay_ms < 0:
+        raise ValueError("propagation_delay_ms must be nonnegative")
+    if num_packets is None and run_length_ms <= 0:
+        raise ValueError("run_length_ms must be positive for backlogged sources")
+    if not 0 <= data_error_prob < 1 or not 0 <= ack_error_prob < 1:
+        raise ValueError("data and ACK error probabilities must be in [0, 1)")
+    if not 0 < reservation_attempt_prob <= 1:
+        raise ValueError("reservation_attempt_prob must be in (0, 1]")
+    if reservation_mode not in ("slotted-aloha", "scheduled"):
+        raise ValueError("reservation_mode must be 'slotted-aloha' or 'scheduled'")
+
     random_generator = random.Random(seed)
-    event_queue = [(0.0, START, 0, 0)]            # events are (time, type, seq, detail); START kicks things off
-    is_go_back_n = (wr == 1)
-    oldest_unacked = next_new_seq = 0             # sender: start of send window / next never-sent seq
-    acked_above_oldest, retransmit_queue = set(), []   # sender: seqs ACKed individually above oldest / resend list
-    last_tx_end_time, tx_count_per_seq = {}, {}   # per seq: end of latest transmission (validates timers), #sends
-    link_busy, total_transmissions = False, 0
-    next_expected, out_of_order_buffer = 0, set() # receiver: next in-order seq, packets buffered ahead of it
+    forced_losses = set(forced_losses)
+    event_queue = []
+    reservation_queues = {link_id: deque() for link_id in LINK_IDS}
+    pending_access = {link_id: set() for link_id in LINK_IDS}
+    data_queue = deque()
+    data_channel_busy = False
+    total_transmissions = 0
+    reservation_successes = 0
+    reservation_collisions = 0
+    reservation_idle_slots = 0
+    slot_index = 0
 
+    links = {
+        link_id: {
+            "oldest_unacked": 0,
+            "next_new_seq": 0,
+            "acked_above_oldest": set(),
+            "last_tx_end_time": {},
+            "tx_count_per_seq": {},
+            "next_expected": 0,
+            "out_of_order_buffer": set(),
+            "delivered": 0,
+            "accumulated_delay": 0.0,
+            "eligible_time": {},
+        }
+        for link_id in LINK_IDS
+    }
+
+    def is_acknowledged(link_id, seq):
+        link = links[link_id]
+        return seq < link["oldest_unacked"] or seq in link["acked_above_oldest"]
+
+    def request_reservation(link_id, seq, reason, now):
+        if is_acknowledged(link_id, seq) or seq in pending_access[link_id]:
+            return
+        pending_access[link_id].add(seq)
+        reservation_queues[link_id].append((seq, reason))
+        if trace:
+            print(f"{now:8.3f}  link {link_id} requests reservation for seq {seq} ({reason})")
+
+    def fill_send_window(link_id, now):
+        link = links[link_id]
+        while link["next_new_seq"] < link["oldest_unacked"] + ws:
+            seq = link["next_new_seq"]
+            if num_packets is not None and seq >= num_packets:
+                break
+            link["next_new_seq"] += 1
+            link["eligible_time"][seq] = now
+            request_reservation(link_id, seq, "new", now)
+
+    def clean_pending_requests():
+        for link_id, queue in reservation_queues.items():
+            for seq in tuple(pending_access[link_id]):
+                if is_acknowledged(link_id, seq):
+                    pending_access[link_id].discard(seq)
+            valid = [(seq, reason) for seq, reason in queue
+                     if not is_acknowledged(link_id, seq)]
+            queue.clear()
+            queue.extend(valid)
+
+    def start_next_data_transmission(now):
+        nonlocal data_channel_busy
+        while not data_channel_busy and data_queue:
+            link_id, seq, reason = data_queue.popleft()
+            if is_acknowledged(link_id, seq):
+                pending_access[link_id].discard(seq)
+                continue
+            data_channel_busy = True
+            if trace:
+                print(f"{now:8.3f}  link {link_id} starts data tx seq {seq} ({reason})")
+            heapq.heappush(
+                event_queue,
+                (now + td, TX_END, link_id, seq, 0),
+            )
+
+    for link_id in LINK_IDS:
+        fill_send_window(link_id, 0.0)
+    heapq.heappush(event_queue, (0.0, RESERVATION_SLOT, 0, slot_index, 0))
+
+    now = 0.0
     while event_queue:
-        now, event_type, seq, detail = heapq.heappop(event_queue) # heapq used since events processed in increasing simulation time order
+        now, event_type, link_id, seq, detail = heapq.heappop(event_queue)
         if num_packets is None and now > run_length_ms:
             break
-        if event_type == TX_END: # sender finished transmitting packet seq
-            link_busy = False
+
+        if event_type == TX_END:
+            data_channel_busy = False
+            link = links[link_id]
+            pending_access[link_id].discard(seq)
             total_transmissions += 1
-            last_tx_end_time[seq] = now
-            attempt = tx_count_per_seq[seq] = tx_count_per_seq.get(seq, 0) + 1
-            data_lost = f"{seq}:{attempt}" in forced_losses or random_generator.random() < data_error_prob
-            if trace: print(f"{now:8.3f}  end tx seq {seq} (attempt {attempt}): {'LOST' if data_lost else 'ok'}")
+            attempt = link["tx_count_per_seq"][seq] = (
+                link["tx_count_per_seq"].get(seq, 0) + 1
+            )
+            link["last_tx_end_time"][seq] = now
+            forced_loss = (
+                f"{link_id}:{seq}:{attempt}" in forced_losses
+                or f"{seq}:{attempt}" in forced_losses
+            )
+            data_lost = forced_loss or random_generator.random() < data_error_prob
+            if trace:
+                status = "LOST" if data_lost else "ok"
+                print(f"{now:8.3f}  link {link_id} end tx seq {seq} "
+                      f"(attempt {attempt}): {status}")
             if not data_lost:
-                heapq.heappush(event_queue, (now + propagation_delay_ms, DATA_ARRIVAL, seq, 0))
-            heapq.heappush(event_queue, (now + timeout_ms, TIMEOUT, seq, now))   # timer starts after EVERY send
-        elif event_type == DATA_ARRIVAL: # data packet reaches the receiver
+                heapq.heappush(
+                    event_queue,
+                    (now + propagation_delay_ms, DATA_ARRIVAL, link_id, seq, 0),
+                )
+            heapq.heappush(
+                event_queue,
+                (now + timeout_ms, TIMEOUT, link_id, seq, now),
+            )
+
+        elif event_type == DATA_ARRIVAL:
+            link = links[link_id]
+            next_expected = link["next_expected"]
             if seq >= next_expected + wr:
-                if trace: print(f"{now:8.3f}  rx seq {seq}: outside receive window, discarded, no ACK")
+                if trace:
+                    print(f"{now:8.3f}  link {link_id} rx seq {seq}: "
+                          "outside receive window, discarded, no ACK")
             else:
                 is_duplicate = seq < next_expected
-                if not is_duplicate: out_of_order_buffer.add(seq)
-                while next_expected in out_of_order_buffer:  # deliver in-order packets, slide the window
-                    out_of_order_buffer.remove(next_expected)
-                    next_expected += 1
-                ack_sent = random_generator.random() >= ack_error_prob
-                if trace: print(f"{now:8.3f}  rx seq {seq} ({'duplicate' if is_duplicate else 'accepted'}), "
-                                f"next_expected={next_expected}, ACK N(R)={next_expected} {'sent' if ack_sent else 'LOST'}")
-                if ack_sent:
-                    heapq.heappush(event_queue, (now + propagation_delay_ms, ACK_ARRIVAL, seq, next_expected))
-        elif event_type == ACK_ARRIVAL:                     # ACK(seq, N(R)) reaches the sender; detail is N(R)
-            oldest_unacked = max(oldest_unacked, detail)    # cumulative: everything below N(R) arrived
-            if seq >= oldest_unacked: acked_above_oldest.add(seq)   # selective: this packet itself arrived
-            while oldest_unacked in acked_above_oldest:     # slide the send window
-                acked_above_oldest.remove(oldest_unacked)
-                oldest_unacked += 1
-            if trace: print(f"{now:8.3f}  ACK(seq {seq}, N(R)={detail}) arrives, oldest_unacked={oldest_unacked}")
-            if num_packets is not None and oldest_unacked >= num_packets:
-                break                                       # finite transfer complete
-        elif event_type == TIMEOUT:                         # detail is when the timed transmission ended
-            timer_is_stale = last_tx_end_time.get(seq) != detail or seq < oldest_unacked or seq in acked_above_oldest
-            if not timer_is_stale:
-                if trace: print(f"{now:8.3f}  TIMEOUT seq {seq}: " + ("go back" if is_go_back_n else "resend only this packet"))
-                if is_go_back_n:                            # GBN: resend everything outstanding
-                    retransmit_queue[:] = range(oldest_unacked, next_new_seq)
-                    for pending_seq in retransmit_queue:
-                        last_tx_end_time.pop(pending_seq, None)   # their old timers are now void
-                else:                                       # SR: resend only the timed-out packet
-                    retransmit_queue.append(seq)
+                if not is_duplicate:
+                    link["out_of_order_buffer"].add(seq)
+                while link["next_expected"] in link["out_of_order_buffer"]:
+                    delivered_seq = link["next_expected"]
+                    link["out_of_order_buffer"].remove(delivered_seq)
+                    link["next_expected"] += 1
+                    link["delivered"] += 1
+                    link["accumulated_delay"] += (
+                        now - link["eligible_time"][delivered_seq]
+                    )
 
-        # Start sending if the link is idle and there is something allowed to send
-        while retransmit_queue and (retransmit_queue[0] < oldest_unacked or retransmit_queue[0] in acked_above_oldest):
-            retransmit_queue.pop(0)                         # drop queued resends that were ACKed in the meantime
-        can_send_new_packet = next_new_seq < oldest_unacked + ws and (num_packets is None or next_new_seq < num_packets)
-        if not link_busy and (retransmit_queue or can_send_new_packet):
-            if retransmit_queue:
-                seq_to_send = retransmit_queue.pop(0)
+                ack_sent = random_generator.random() >= ack_error_prob
+                if trace:
+                    result = "sent" if ack_sent else "LOST"
+                    kind = "duplicate" if is_duplicate else "accepted"
+                    print(f"{now:8.3f}  link {link_id} rx seq {seq} ({kind}), "
+                          f"N(R)={link['next_expected']}, ACK {result}")
+                if ack_sent:
+                    heapq.heappush(
+                        event_queue,
+                        (now + propagation_delay_ms, ACK_ARRIVAL, link_id, seq,
+                         link["next_expected"]),
+                    )
+
+        elif event_type == ACK_ARRIVAL:
+            link = links[link_id]
+            link["oldest_unacked"] = max(link["oldest_unacked"], detail)
+            link["acked_above_oldest"] = {
+                acked_seq for acked_seq in link["acked_above_oldest"]
+                if acked_seq >= link["oldest_unacked"]
+            }
+            if seq >= link["oldest_unacked"]:
+                link["acked_above_oldest"].add(seq)
+            while link["oldest_unacked"] in link["acked_above_oldest"]:
+                link["acked_above_oldest"].remove(link["oldest_unacked"])
+                link["oldest_unacked"] += 1
+            if trace:
+                print(f"{now:8.3f}  link {link_id} ACK(seq {seq}, N(R)={detail}) "
+                      f"arrives, oldest_unacked={link['oldest_unacked']}")
+
+            if num_packets is not None and all(
+                link_state["oldest_unacked"] >= num_packets
+                for link_state in links.values()
+            ):
+                break
+            fill_send_window(link_id, now)
+
+        elif event_type == TIMEOUT:
+            link = links[link_id]
+            timer_is_stale = (
+                link["last_tx_end_time"].get(seq) != detail
+                or is_acknowledged(link_id, seq)
+            )
+            if not timer_is_stale:
+                link["last_tx_end_time"].pop(seq, None)
+                if seq in pending_access[link_id]:
+                    if trace:
+                        print(f"{now:8.3f}  link {link_id} timeout seq {seq} "
+                              "while waiting for MAC/data access; existing request retained")
+                elif wr == 1:
+                    if trace:
+                        print(f"{now:8.3f}  link {link_id} TIMEOUT seq {seq}: "
+                              "Go-Back-N retransmits outstanding frames")
+                    for retry_seq in range(link["oldest_unacked"],
+                                           link["next_new_seq"]):
+                        link["last_tx_end_time"].pop(retry_seq, None)
+                        if not is_acknowledged(link_id, retry_seq):
+                            request_reservation(
+                                link_id, retry_seq, "retransmission", now
+                            )
+                else:
+                    if trace:
+                        print(f"{now:8.3f}  link {link_id} TIMEOUT seq {seq}: "
+                              "Selective Repeat retries this frame")
+                    request_reservation(link_id, seq, "retransmission", now)
+
+        elif event_type == RESERVATION_SLOT:
+            clean_pending_requests()
+            if reservation_mode == "scheduled":
+                assigned_link = LINK_IDS[seq % len(LINK_IDS)]
+                contenders = (
+                    [assigned_link] if reservation_queues[assigned_link] else []
+                )
             else:
-                seq_to_send, next_new_seq = next_new_seq, next_new_seq + 1
-            link_busy = True
-            if trace: print(f"{now:8.3f}  start tx seq {seq_to_send}")
-            heapq.heappush(event_queue, (now + packet_time_ms, TX_END, seq_to_send, 0))
+                contenders = [
+                    candidate for candidate in LINK_IDS
+                    if reservation_queues[candidate]
+                    and random_generator.random() < reservation_attempt_prob
+                ]
+
+            if len(contenders) == 1:
+                granted_link = contenders[0]
+                granted_seq, reason = reservation_queues[granted_link].popleft()
+                data_queue.append((granted_link, granted_seq, reason))
+                reservation_successes += 1
+                if trace:
+                    print(f"{now:8.3f}  reservation minislot {seq + 1}: "
+                          f"link {granted_link} succeeds for seq {granted_seq}")
+            elif len(contenders) > 1:
+                reservation_collisions += 1
+                if trace:
+                    print(f"{now:8.3f}  reservation minislot {seq + 1}: "
+                          f"collision between links {contenders}; requests retry")
+            else:
+                reservation_idle_slots += 1
+                if trace:
+                    print(f"{now:8.3f}  reservation minislot {seq + 1}: idle")
+
+            slot_index += 1
+            heapq.heappush(
+                event_queue,
+                (now + tm, RESERVATION_SLOT, 0, slot_index, 0),
+            )
+
+        start_next_data_transmission(now)
 
     elapsed_ms = now if num_packets is not None else run_length_ms
-    return dict(efficiency=next_expected * packet_time_ms / elapsed_ms, elapsed_ms=elapsed_ms,
-                attempts_per_packet=total_transmissions / max(next_expected, 1))
+    if elapsed_ms <= 0:
+        elapsed_ms = run_length_ms
+    throughputs = {
+        link_id: links[link_id]["delivered"] * td / elapsed_ms
+        for link_id in LINK_IDS
+    }
+    delivered_total = sum(links[link_id]["delivered"] for link_id in LINK_IDS)
+    result = {
+        "elapsed_ms": elapsed_ms,
+        "throughput_link_1": throughputs[1],
+        "throughput_link_2": throughputs[2],
+        "efficiency": sum(throughputs.values()),
+        "attempts_per_packet": total_transmissions / max(delivered_total, 1),
+        "reservation_successes": reservation_successes,
+        "reservation_collisions": reservation_collisions,
+        "reservation_idle_slots": reservation_idle_slots,
+        "mean_delay_link_1": (
+            links[1]["accumulated_delay"] / max(links[1]["delivered"], 1)
+        ),
+        "mean_delay_link_2": (
+            links[2]["accumulated_delay"] / max(links[2]["delivered"], 1)
+        ),
+    }
+    return result
 
 
-def run_averaged(seeds, **params):                          # run once per seed, then average every metric
-    all_results = [simulate(seed=seed, **params) for seed in seeds]
-    return {metric: sum(result[metric] for result in all_results) / len(all_results) for metric in all_results[0]}
+def run_averaged(seeds, **params):
+    results = [simulate(seed=seed, **params) for seed in seeds]
+    return {
+        metric: sum(result[metric] for result in results) / len(results)
+        for metric in results[0]
+    }
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--ws", type=int, default=11, help="send window (x-axis if --sweep ws)")
-    parser.add_argument("--wr", type=int, nargs="+", default=[3, 6, 11], help="one SR curve per value")
-    parser.add_argument("--data_error_prob", type=float, default=0.0, help="data packet error probability")
-    parser.add_argument("--ack_error_prob", type=float, default=0.0, help="ACK error probability")
-    parser.add_argument("--timeout_ms", type=float, default=15.0, help="retransmission timeout (ms)")
-    parser.add_argument("--num_packets", type=int, help="finite transfer size (default: backlogged source)")
-    parser.add_argument("--run_length_ms", type=float, default=5e4, help="run length (backlogged source only)")
-    parser.add_argument("--seeds", type=int, nargs="+", default=[400315188, 400381481, 400385757], help="put a student ID in here")
-    parser.add_argument("--sweep", choices=["ws", "data_error_prob", "ack_error_prob", "timeout_ms",
-                                            "num_packets"], help="parameter on the x-axis (default: none, one point)")
-    parser.add_argument("--values", type=float, nargs="+", help="x-axis values for --sweep")
-    parser.add_argument("--forced_losses", nargs="*", default=[], help="e.g. 2:1 = 1st attempt of seq 2 is lost")
-    parser.add_argument("--trace", action="store_true", help="print the event trace (use a short run)")
-    parser.add_argument("--plot", help="save plots as <metric>_<this name>, e.g. fig.png")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("--ws", type=int, default=11,
+                        help="sender window (x-axis if swept)")
+    parser.add_argument("--wr", type=int, nargs="+", default=[3, 6, 11],
+                        help="one SR curve per receive-window value")
+    parser.add_argument("--tm", type=float, default=1.0,
+                        help="reservation minislot duration in ms")
+    parser.add_argument("--td", type=float, default=2.0,
+                        help="data-frame transmission time in ms")
+    parser.add_argument("--data_error_prob", type=float, default=0.0,
+                        help="data packet error probability")
+    parser.add_argument("--ack_error_prob", type=float, default=0.0,
+                        help="ACK error probability")
+    parser.add_argument("--timeout_ms", type=float, default=15.0,
+                        help="ARQ timeout in milliseconds")
+    parser.add_argument("--num_packets", type=int,
+                        help="finite packets per link (default: backlogged)")
+    parser.add_argument("--run_length_ms", type=float, default=5e4,
+                        help="observation interval for backlogged sources")
+    parser.add_argument("--propagation_delay_ms", type=float, default=5.0,
+                        help="one-way propagation delay in milliseconds")
+    parser.add_argument("--reservation_attempt_prob", type=float, default=0.5,
+                        help="per-link attempt probability per reservation minislot")
+    parser.add_argument("--reservation_mode", choices=["slotted-aloha", "scheduled"],
+                        default="slotted-aloha",
+                        help="slotted ALOHA or collision-free alternating baseline")
+    parser.add_argument("--seeds", type=int, nargs="+",
+                        default=[400315188, 400381481, 400385757],
+                        help="random seeds; include a group member's student ID")
+    parser.add_argument("--sweep", choices=[
+        "ws", "data_error_prob", "ack_error_prob", "timeout_ms", "num_packets",
+        "tm", "td", "reservation_attempt_prob",
+    ], help="parameter to sweep")
+    parser.add_argument("--values", type=float, nargs="+",
+                        help="x-axis values for --sweep")
+    parser.add_argument("--forced_losses", nargs="*", default=[],
+                        help="loss selectors: sender:seq:attempt (or legacy seq:attempt)")
+    parser.add_argument("--trace", action="store_true",
+                        help="print event traces for each protocol curve")
+    parser.add_argument("--plot", help="save plots using this filename prefix")
     args = parser.parse_args()
+    if args.sweep == "num_packets" and not args.values and args.num_packets is None:
+        parser.error("--sweep num_packets requires --values or --num_packets")
 
-    fixed_params = dict(ws=args.ws, data_error_prob=args.data_error_prob,
-                        ack_error_prob=args.ack_error_prob, timeout_ms=args.timeout_ms,
-                        num_packets=args.num_packets, run_length_ms=args.run_length_ms, forced_losses=args.forced_losses)
-    curves = {"S&W": dict(ws=1, wr=1), "GBN": dict(wr=1),
-              **{f"SR Wr={w}": dict(wr=w) for w in args.wr}}
+    fixed_params = dict(
+        ws=args.ws,
+        data_error_prob=args.data_error_prob,
+        ack_error_prob=args.ack_error_prob,
+        timeout_ms=args.timeout_ms,
+        num_packets=args.num_packets,
+        run_length_ms=args.run_length_ms,
+        forced_losses=args.forced_losses,
+        tm=args.tm,
+        td=args.td,
+        propagation_delay_ms=args.propagation_delay_ms,
+        reservation_attempt_prob=args.reservation_attempt_prob,
+        reservation_mode=args.reservation_mode,
+    )
+    curves = {
+        "S&W": dict(ws=1, wr=1),
+        "GBN": dict(wr=1),
+        **{f"SR Wr={window}": dict(wr=window) for window in args.wr},
+    }
     if args.trace:
         for curve_name, curve_params in curves.items():
             print(f"\n===== {curve_name} =====")
-            simulate(**{**fixed_params, **curve_params}, seed=args.seeds[0], trace=True)
+            simulate(
+                **{**fixed_params, **curve_params},
+                seed=args.seeds[0],
+                trace=True,
+            )
         raise SystemExit
 
-    sweep_name = args.sweep or "ws"                # with no --sweep, run one point at the given ws
-    x_values = [int(v) if sweep_name in ("ws", "num_packets") else v for v in args.values or [args.ws]]
-    results = {name: [run_averaged(args.seeds, **{**fixed_params, sweep_name: x_value, **curve_params})   # curve wins
-                      for x_value in x_values] for name, curve_params in curves.items()}
-    for metric in (["elapsed_ms"] if args.num_packets or sweep_name == "num_packets" else ["efficiency", "attempts_per_packet"]):
-        print(f"\n{METRIC_LABELS[metric]}   (x = {sweep_name}, {len(args.seeds)} seeds)")
-        print(f"{'x':<8}" + "".join(f"{name:<12}" for name in curves))
-        for i, x_value in enumerate(x_values):
-            print(f"{x_value:<8}" + "".join(f"{results[name][i][metric]:<12.4f}" for name in curves))
+    sweep_name = args.sweep or "ws"
+    default_value = getattr(args, sweep_name) if args.sweep else args.ws
+    x_values = args.values or [default_value]
+    if sweep_name in ("ws", "num_packets"):
+        x_values = [int(value) for value in x_values]
+
+    results = {
+        name: [
+            run_averaged(
+                args.seeds,
+                **{**fixed_params, sweep_name: value, **curve_params},
+            )
+            for value in x_values
+        ]
+        for name, curve_params in curves.items()
+    }
+    metrics = (
+        "throughput_link_1",
+        "throughput_link_2",
+        "efficiency",
+        "attempts_per_packet",
+        "mean_delay_link_1",
+        "mean_delay_link_2",
+        "elapsed_ms",
+    )
+    for metric in metrics:
+        print(f"\n{METRIC_LABELS[metric]} (x = {sweep_name}, {len(args.seeds)} seeds)")
+        print(f"{'x':<12}" + "".join(f"{name:<16}" for name in curves))
+        for index, value in enumerate(x_values):
+            print(
+                f"{value:<12}"
+                + "".join(
+                    f"{results[name][index][metric]:<16.4f}"
+                    for name in curves
+                )
+            )
         if args.plot:
-            import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+            import matplotlib
+            matplotlib.use("Agg")
+            import matplotlib.pyplot as plt
+
             plt.figure()
-            for i, name in enumerate(curves):               # markers only: no interpolation between points
-                plt.plot(x_values, [result[metric] for result in results[name]], "osD^vx+*"[i % 8], label=name)
-            plt.xlabel(sweep_name); plt.ylabel(METRIC_LABELS[metric]); plt.grid(True); plt.legend()
+            markers = "osD^vx+*"
+            for index, name in enumerate(curves):
+                plt.plot(
+                    x_values,
+                    [result[metric] for result in results[name]],
+                    markers[index % len(markers)],
+                    label=name,
+                )
+            plt.xlabel(sweep_name)
+            plt.ylabel(METRIC_LABELS[metric])
+            plt.grid(True)
+            plt.legend()
             plt.savefig(f"{metric}_{args.plot}", dpi=150)
