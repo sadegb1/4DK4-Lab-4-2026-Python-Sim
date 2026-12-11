@@ -3,7 +3,8 @@
 Times are in ms. tm is the reservation-minislot duration; td is the data-frame
 transmission time. wr=1 gives GBN and ws=wr=1 gives Stop-and-Wait; wr>1 gives SR.
 Each data frame, including a retransmission, must first win a reservation.
-ACKs use dedicated reverse paths and retain propagation delay.
+Granted frames join a shared FIFO queue and start at the next td-sized data
+slot boundary. ACKs use dedicated reverse paths and retain propagation delay.
 
 Examples:
   python arq_sim_2.py --trace --num_packets 4 --ws 4 --wr 1
@@ -15,7 +16,7 @@ import heapq
 import random
 from collections import deque
 
-TX_END, DATA_ARRIVAL, ACK_ARRIVAL, TIMEOUT, RESERVATION_RESULT, RESERVATION_SLOT = range(6)
+TX_END, DATA_ARRIVAL, ACK_ARRIVAL, TIMEOUT, RESERVATION_RESULT, DATA_SLOT_START, RESERVATION_SLOT = range(7)
 LINK_IDS = (1, 2)
 METRIC_LABELS = {
     "efficiency": "Shared data-channel efficiency",
@@ -38,8 +39,9 @@ def simulate(tm=1.0, td=2.0, ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.
     are backlogged for run_length_ms. A newly eligible frame attempts in the
     next reservation minislot. After a collision, each contender retries after
     a uniformly random delay of 1 through reservation_backoff_max minislots.
-    An outstanding request or data-channel queue entry is not duplicated after
-    a timeout.
+    A successful reservation joins the shared FIFO queue; transmission begins
+    at the next td-sized data-slot boundary. An outstanding request or
+    data-channel queue entry is not duplicated after a timeout.
     """
     if ws < 1 or wr < 1:
         raise ValueError("ws and wr must be positive")
@@ -135,6 +137,7 @@ def simulate(tm=1.0, td=2.0, ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.
 
     for link_id in LINK_IDS:
         fill_send_window(link_id, 0.0)
+    heapq.heappush(event_queue, (0.0, DATA_SLOT_START, -1, 0, 0))
     heapq.heappush(event_queue, (0.0, RESERVATION_SLOT, 0, 0, 0))
 
     now = 0.0
@@ -343,7 +346,12 @@ def simulate(tm=1.0, td=2.0, ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.
                 (now + tm, RESERVATION_SLOT, 0, seq + 1, 0),
             )
 
-        start_next_data_transmission(now)
+        elif event_type == DATA_SLOT_START:
+            start_next_data_transmission(now)
+            heapq.heappush(
+                event_queue,
+                (now + td, DATA_SLOT_START, -1, 0, 0),
+            )
 
     elapsed_ms = now if num_packets is not None else run_length_ms
     if elapsed_ms <= 0:

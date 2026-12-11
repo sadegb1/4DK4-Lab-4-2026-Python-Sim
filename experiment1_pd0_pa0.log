@@ -31,29 +31,30 @@ S&W
   16.000  reservation minislot 16: idle
   16.000  reservation minislot 17: link 2 attempts reservation for seq 1
   17.000  reservation minislot 17: link 2 succeeds for seq 1
-  17.000  link 2 starts data tx seq 1 (new)
   18.000  link 1 ACK(seq 0, N(R)=1) arrives, oldest_unacked=1
   18.000  reservation minislot 18: idle
+  18.000  link 2 starts data tx seq 1 (new)
   18.000  reservation minislot 19: link 1 attempts reservation for seq 1
-  19.000  link 2 end tx seq 1 (attempt 1): ok
   19.000  reservation minislot 19: link 1 succeeds for seq 1
-  19.000  link 1 starts data tx seq 1 (new)
+  20.000  link 2 end tx seq 1 (attempt 1): ok
   20.000  reservation minislot 20: idle
-  21.000  link 1 end tx seq 1 (attempt 1): ok
+  20.000  link 1 starts data tx seq 1 (new)
   21.000  reservation minislot 21: idle
+  22.000  link 1 end tx seq 1 (attempt 1): ok
   22.000  reservation minislot 22: idle
   23.000  reservation minislot 23: idle
-  24.000  link 2 rx seq 1 (accepted), N(R)=2, ACK sent
   24.000  reservation minislot 24: idle
+  25.000  link 2 rx seq 1 (accepted), N(R)=2, ACK sent
   25.000  reservation minislot 25: idle
-  26.000  link 1 rx seq 1 (accepted), N(R)=2, ACK sent
   26.000  reservation minislot 26: idle
+  27.000  link 1 rx seq 1 (accepted), N(R)=2, ACK sent
   27.000  reservation minislot 27: idle
   28.000  reservation minislot 28: idle
-  29.000  link 2 ACK(seq 1, N(R)=2) arrives, oldest_unacked=2
   29.000  reservation minislot 29: idle
+  30.000  link 2 ACK(seq 1, N(R)=2) arrives, oldest_unacked=2
   30.000  reservation minislot 30: idle
-  31.000  link 1 ACK(seq 1, N(R)=2) arrives, oldest_unacked=2
+  31.000  reservation minislot 31: idle
+  32.000  link 1 ACK(seq 1, N(R)=2) arrives, oldest_unacked=2
 
 GBN
    0.000  reservation minislot 1: link 1 attempts reservation for seq 0
@@ -70,17 +71,17 @@ GBN
    5.000  reservation minislot 5: link 2 succeeds for seq 1
    5.000  reservation minislot 6: link 1 retries reservation for seq 0 (backoff expired)
    6.000  link 2 end tx seq 0 (attempt 1): ok
-   6.000  link 2 starts data tx seq 1 (new)
    6.000  reservation minislot 6: link 1 succeeds for seq 0
+   6.000  link 2 starts data tx seq 1 (new)
    6.000  reservation minislot 7: link 1 attempts reservation for seq 1
    7.000  reservation minislot 7: link 1 succeeds for seq 1
    8.000  link 2 end tx seq 1 (attempt 1): ok
-   8.000  link 1 starts data tx seq 0 (new)
    8.000  reservation minislot 8: idle
+   8.000  link 1 starts data tx seq 0 (new)
    9.000  reservation minislot 9: idle
   10.000  link 1 end tx seq 0 (attempt 1): ok
-  10.000  link 1 starts data tx seq 1 (new)
   10.000  reservation minislot 10: idle
+  10.000  link 1 starts data tx seq 1 (new)
   11.000  link 2 rx seq 0 (accepted), N(R)=1, ACK sent
   11.000  reservation minislot 11: idle
   12.000  link 1 end tx seq 1 (attempt 1): ok
@@ -117,17 +118,17 @@ SR Wr=2
    5.000  reservation minislot 5: link 2 succeeds for seq 1
    5.000  reservation minislot 6: link 1 retries reservation for seq 0 (backoff expired)
    6.000  link 2 end tx seq 0 (attempt 1): ok
-   6.000  link 2 starts data tx seq 1 (new)
    6.000  reservation minislot 6: link 1 succeeds for seq 0
+   6.000  link 2 starts data tx seq 1 (new)
    6.000  reservation minislot 7: link 1 attempts reservation for seq 1
    7.000  reservation minislot 7: link 1 succeeds for seq 1
    8.000  link 2 end tx seq 1 (attempt 1): ok
-   8.000  link 1 starts data tx seq 0 (new)
    8.000  reservation minislot 8: idle
+   8.000  link 1 starts data tx seq 0 (new)
    9.000  reservation minislot 9: idle
   10.000  link 1 end tx seq 0 (attempt 1): ok
-  10.000  link 1 starts data tx seq 1 (new)
   10.000  reservation minislot 10: idle
+  10.000  link 1 starts data tx seq 1 (new)
   11.000  link 2 rx seq 0 (accepted), N(R)=1, ACK sent
   11.000  reservation minislot 11: idle
   12.000  link 1 end tx seq 1 (attempt 1): ok
