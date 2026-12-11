@@ -1,79 +1,391 @@
 
 S&W
-   1.000  reservation minislot 1: link 1 attempts reservation for seq 0
-   1.000  reservation minislot 1: link 2 attempts reservation for seq 0
+   0.000  reservation minislot 1: link 1 attempts reservation for seq 0
+   0.000  reservation minislot 1: link 2 attempts reservation for seq 0
    1.000  reservation minislot 1: collision between links [1, 2]
-   1.000  link 1 backs off 4 minislot(s), retries at minislot 5
-   1.000  link 2 backs off 2 minislot(s), retries at minislot 3
+   1.000  link 1 backs off 4 minislot(s), retries at minislot 6
+   1.000  link 2 backs off 2 minislot(s), retries at minislot 4
    2.000  reservation minislot 2: idle
-   3.000  reservation minislot 3: link 2 retries reservation for seq 0 (backoff expired)
-   3.000  reservation minislot 3: link 2 succeeds for seq 0
-   3.000  link 2 starts data tx seq 0 (new)
-   4.000  reservation minislot 4: idle
-   5.000  link 2 end tx seq 0 (attempt 1): ok
-   5.000  reservation minislot 5: link 1 retries reservation for seq 0 (backoff expired)
-   5.000  reservation minislot 5: link 1 succeeds for seq 0
-   5.000  link 1 starts data tx seq 0 (new)
-   6.000  reservation minislot 6: idle
-   7.000  link 1 end tx seq 0 (attempt 1): ok
+   3.000  reservation minislot 3: idle
+   3.000  reservation minislot 4: link 2 retries reservation for seq 0 (backoff expired)
+   4.000  reservation minislot 4: link 2 succeeds for seq 0
+   4.000  link 2 starts data tx seq 0 (new)
+   5.000  reservation minislot 5: idle
+   5.000  reservation minislot 6: link 1 retries reservation for seq 0 (backoff expired)
+   6.000  link 2 end tx seq 0 (attempt 1): ok
+   6.000  reservation minislot 6: link 1 succeeds for seq 0
+   6.000  link 1 starts data tx seq 0 (new)
    7.000  reservation minislot 7: idle
+   8.000  link 1 end tx seq 0 (attempt 1): ok
    8.000  reservation minislot 8: idle
    9.000  reservation minislot 9: idle
-  10.000  link 2 rx seq 0 (accepted), N(R)=1, ACK sent
   10.000  reservation minislot 10: idle
+  11.000  link 2 rx seq 0 (accepted), N(R)=1, ACK sent
   11.000  reservation minislot 11: idle
-  12.000  link 1 rx seq 0 (accepted), N(R)=1, ACK LOST
   12.000  reservation minislot 12: idle
+  13.000  link 1 rx seq 0 (accepted), N(R)=1, ACK LOST
   13.000  reservation minislot 13: idle
   14.000  reservation minislot 14: idle
-  15.000  link 2 ACK(seq 0, N(R)=1) arrives, oldest_unacked=1
-  15.000  reservation minislot 15: link 2 attempts reservation for seq 1
-  15.000  reservation minislot 15: link 2 succeeds for seq 1
-  15.000  link 2 starts data tx seq 1 (new)
+  15.000  reservation minislot 15: idle
+  16.000  link 2 ACK(seq 0, N(R)=1) arrives, oldest_unacked=1
   16.000  reservation minislot 16: idle
-  17.000  link 2 end tx seq 1 (attempt 1): ok
-  17.000  reservation minislot 17: idle
+  16.000  reservation minislot 17: link 2 attempts reservation for seq 1
+  17.000  reservation minislot 17: link 2 succeeds for seq 1
+  17.000  link 2 starts data tx seq 1 (new)
   18.000  reservation minislot 18: idle
+  19.000  link 2 end tx seq 1 (attempt 1): ok
   19.000  reservation minislot 19: idle
   20.000  reservation minislot 20: idle
   21.000  reservation minislot 21: idle
-  22.000  link 2 rx seq 1 (accepted), N(R)=2, ACK LOST
-  22.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
-  22.000  reservation minislot 22: link 1 attempts reservation for seq 0
-  22.000  reservation minislot 22: link 1 succeeds for seq 0
-  22.000  link 1 starts data tx seq 0 (retransmission)
+  22.000  reservation minislot 22: idle
+  23.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
   23.000  reservation minislot 23: idle
-  24.000  link 1 end tx seq 0 (attempt 2): LOST
-  24.000  reservation minislot 24: idle
+  23.000  reservation minislot 24: link 1 attempts reservation for seq 0
+  24.000  link 2 rx seq 1 (accepted), N(R)=2, ACK LOST
+  24.000  reservation minislot 24: link 1 succeeds for seq 0
+  24.000  link 1 starts data tx seq 0 (retransmission)
   25.000  reservation minislot 25: idle
+  26.000  link 1 end tx seq 0 (attempt 2): LOST
   26.000  reservation minislot 26: idle
   27.000  reservation minislot 27: idle
   28.000  reservation minislot 28: idle
   29.000  reservation minislot 29: idle
   30.000  reservation minislot 30: idle
   31.000  reservation minislot 31: idle
-  32.000  link 2 TIMEOUT seq 1: Stop-and-Wait retries its outstanding frame
-  32.000  reservation minislot 32: link 2 attempts reservation for seq 1
-  32.000  reservation minislot 32: link 2 succeeds for seq 1
-  32.000  link 2 starts data tx seq 1 (retransmission)
+  32.000  reservation minislot 32: idle
   33.000  reservation minislot 33: idle
-  34.000  link 2 end tx seq 1 (attempt 2): ok
+  34.000  link 2 TIMEOUT seq 1: Stop-and-Wait retries its outstanding frame
+  34.000  reservation minislot 34: idle
+  34.000  reservation minislot 35: link 2 attempts reservation for seq 1
+  35.000  reservation minislot 35: link 2 succeeds for seq 1
+  35.000  link 2 starts data tx seq 1 (retransmission)
+  36.000  reservation minislot 36: idle
+  37.000  link 2 end tx seq 1 (attempt 2): ok
+  37.000  reservation minislot 37: idle
+  38.000  reservation minislot 38: idle
+  39.000  reservation minislot 39: idle
+  40.000  reservation minislot 40: idle
+  41.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
+  41.000  reservation minislot 41: idle
+  41.000  reservation minislot 42: link 1 attempts reservation for seq 0
+  42.000  link 2 rx seq 1 (duplicate), N(R)=2, ACK sent
+  42.000  reservation minislot 42: link 1 succeeds for seq 0
+  42.000  link 1 starts data tx seq 0 (retransmission)
+  43.000  reservation minislot 43: idle
+  44.000  link 1 end tx seq 0 (attempt 3): LOST
+  44.000  reservation minislot 44: idle
+  45.000  reservation minislot 45: idle
+  46.000  reservation minislot 46: idle
+  47.000  link 2 ACK(seq 1, N(R)=2) arrives, oldest_unacked=2
+  47.000  reservation minislot 47: idle
+  48.000  reservation minislot 48: idle
+  49.000  reservation minislot 49: idle
+  50.000  reservation minislot 50: idle
+  51.000  reservation minislot 51: idle
+  52.000  reservation minislot 52: idle
+  53.000  reservation minislot 53: idle
+  54.000  reservation minislot 54: idle
+  55.000  reservation minislot 55: idle
+  56.000  reservation minislot 56: idle
+  57.000  reservation minislot 57: idle
+  58.000  reservation minislot 58: idle
+  59.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
+  59.000  reservation minislot 59: idle
+  59.000  reservation minislot 60: link 1 attempts reservation for seq 0
+  60.000  reservation minislot 60: link 1 succeeds for seq 0
+  60.000  link 1 starts data tx seq 0 (retransmission)
+  61.000  reservation minislot 61: idle
+  62.000  link 1 end tx seq 0 (attempt 4): LOST
+  62.000  reservation minislot 62: idle
+  63.000  reservation minislot 63: idle
+  64.000  reservation minislot 64: idle
+  65.000  reservation minislot 65: idle
+  66.000  reservation minislot 66: idle
+  67.000  reservation minislot 67: idle
+  68.000  reservation minislot 68: idle
+  69.000  reservation minislot 69: idle
+  70.000  reservation minislot 70: idle
+  71.000  reservation minislot 71: idle
+  72.000  reservation minislot 72: idle
+  73.000  reservation minislot 73: idle
+  74.000  reservation minislot 74: idle
+  75.000  reservation minislot 75: idle
+  76.000  reservation minislot 76: idle
+  77.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
+  77.000  reservation minislot 77: idle
+  77.000  reservation minislot 78: link 1 attempts reservation for seq 0
+  78.000  reservation minislot 78: link 1 succeeds for seq 0
+  78.000  link 1 starts data tx seq 0 (retransmission)
+  79.000  reservation minislot 79: idle
+  80.000  link 1 end tx seq 0 (attempt 5): LOST
+  80.000  reservation minislot 80: idle
+  81.000  reservation minislot 81: idle
+  82.000  reservation minislot 82: idle
+  83.000  reservation minislot 83: idle
+  84.000  reservation minislot 84: idle
+  85.000  reservation minislot 85: idle
+  86.000  reservation minislot 86: idle
+  87.000  reservation minislot 87: idle
+  88.000  reservation minislot 88: idle
+  89.000  reservation minislot 89: idle
+  90.000  reservation minislot 90: idle
+  91.000  reservation minislot 91: idle
+  92.000  reservation minislot 92: idle
+  93.000  reservation minislot 93: idle
+  94.000  reservation minislot 94: idle
+  95.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
+  95.000  reservation minislot 95: idle
+  95.000  reservation minislot 96: link 1 attempts reservation for seq 0
+  96.000  reservation minislot 96: link 1 succeeds for seq 0
+  96.000  link 1 starts data tx seq 0 (retransmission)
+  97.000  reservation minislot 97: idle
+  98.000  link 1 end tx seq 0 (attempt 6): LOST
+  98.000  reservation minislot 98: idle
+  99.000  reservation minislot 99: idle
+ 100.000  reservation minislot 100: idle
+ 101.000  reservation minislot 101: idle
+ 102.000  reservation minislot 102: idle
+ 103.000  reservation minislot 103: idle
+ 104.000  reservation minislot 104: idle
+ 105.000  reservation minislot 105: idle
+ 106.000  reservation minislot 106: idle
+ 107.000  reservation minislot 107: idle
+ 108.000  reservation minislot 108: idle
+ 109.000  reservation minislot 109: idle
+ 110.000  reservation minislot 110: idle
+ 111.000  reservation minislot 111: idle
+ 112.000  reservation minislot 112: idle
+ 113.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
+ 113.000  reservation minislot 113: idle
+ 113.000  reservation minislot 114: link 1 attempts reservation for seq 0
+ 114.000  reservation minislot 114: link 1 succeeds for seq 0
+ 114.000  link 1 starts data tx seq 0 (retransmission)
+ 115.000  reservation minislot 115: idle
+ 116.000  link 1 end tx seq 0 (attempt 7): ok
+ 116.000  reservation minislot 116: idle
+ 117.000  reservation minislot 117: idle
+ 118.000  reservation minislot 118: idle
+ 119.000  reservation minislot 119: idle
+ 120.000  reservation minislot 120: idle
+ 121.000  link 1 rx seq 0 (duplicate), N(R)=1, ACK LOST
+ 121.000  reservation minislot 121: idle
+ 122.000  reservation minislot 122: idle
+ 123.000  reservation minislot 123: idle
+ 124.000  reservation minislot 124: idle
+ 125.000  reservation minislot 125: idle
+ 126.000  reservation minislot 126: idle
+ 127.000  reservation minislot 127: idle
+ 128.000  reservation minislot 128: idle
+ 129.000  reservation minislot 129: idle
+ 130.000  reservation minislot 130: idle
+ 131.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
+ 131.000  reservation minislot 131: idle
+ 131.000  reservation minislot 132: link 1 attempts reservation for seq 0
+ 132.000  reservation minislot 132: link 1 succeeds for seq 0
+ 132.000  link 1 starts data tx seq 0 (retransmission)
+ 133.000  reservation minislot 133: idle
+ 134.000  link 1 end tx seq 0 (attempt 8): LOST
+ 134.000  reservation minislot 134: idle
+ 135.000  reservation minislot 135: idle
+ 136.000  reservation minislot 136: idle
+ 137.000  reservation minislot 137: idle
+ 138.000  reservation minislot 138: idle
+ 139.000  reservation minislot 139: idle
+ 140.000  reservation minislot 140: idle
+ 141.000  reservation minislot 141: idle
+ 142.000  reservation minislot 142: idle
+ 143.000  reservation minislot 143: idle
+ 144.000  reservation minislot 144: idle
+ 145.000  reservation minislot 145: idle
+ 146.000  reservation minislot 146: idle
+ 147.000  reservation minislot 147: idle
+ 148.000  reservation minislot 148: idle
+ 149.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
+ 149.000  reservation minislot 149: idle
+ 149.000  reservation minislot 150: link 1 attempts reservation for seq 0
+ 150.000  reservation minislot 150: link 1 succeeds for seq 0
+ 150.000  link 1 starts data tx seq 0 (retransmission)
+ 151.000  reservation minislot 151: idle
+ 152.000  link 1 end tx seq 0 (attempt 9): LOST
+ 152.000  reservation minislot 152: idle
+ 153.000  reservation minislot 153: idle
+ 154.000  reservation minislot 154: idle
+ 155.000  reservation minislot 155: idle
+ 156.000  reservation minislot 156: idle
+ 157.000  reservation minislot 157: idle
+ 158.000  reservation minislot 158: idle
+ 159.000  reservation minislot 159: idle
+ 160.000  reservation minislot 160: idle
+ 161.000  reservation minislot 161: idle
+ 162.000  reservation minislot 162: idle
+ 163.000  reservation minislot 163: idle
+ 164.000  reservation minislot 164: idle
+ 165.000  reservation minislot 165: idle
+ 166.000  reservation minislot 166: idle
+ 167.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
+ 167.000  reservation minislot 167: idle
+ 167.000  reservation minislot 168: link 1 attempts reservation for seq 0
+ 168.000  reservation minislot 168: link 1 succeeds for seq 0
+ 168.000  link 1 starts data tx seq 0 (retransmission)
+ 169.000  reservation minislot 169: idle
+ 170.000  link 1 end tx seq 0 (attempt 10): ok
+ 170.000  reservation minislot 170: idle
+ 171.000  reservation minislot 171: idle
+ 172.000  reservation minislot 172: idle
+ 173.000  reservation minislot 173: idle
+ 174.000  reservation minislot 174: idle
+ 175.000  link 1 rx seq 0 (duplicate), N(R)=1, ACK sent
+ 175.000  reservation minislot 175: idle
+ 176.000  reservation minislot 176: idle
+ 177.000  reservation minislot 177: idle
+ 178.000  reservation minislot 178: idle
+ 179.000  reservation minislot 179: idle
+ 180.000  link 1 ACK(seq 0, N(R)=1) arrives, oldest_unacked=1
+ 180.000  reservation minislot 180: idle
+ 180.000  reservation minislot 181: link 1 attempts reservation for seq 1
+ 181.000  reservation minislot 181: link 1 succeeds for seq 1
+ 181.000  link 1 starts data tx seq 1 (new)
+ 182.000  reservation minislot 182: idle
+ 183.000  link 1 end tx seq 1 (attempt 1): ok
+ 183.000  reservation minislot 183: idle
+ 184.000  reservation minislot 184: idle
+ 185.000  reservation minislot 185: idle
+ 186.000  reservation minislot 186: idle
+ 187.000  reservation minislot 187: idle
+ 188.000  link 1 rx seq 1 (accepted), N(R)=2, ACK LOST
+ 188.000  reservation minislot 188: idle
+ 189.000  reservation minislot 189: idle
+ 190.000  reservation minislot 190: idle
+ 191.000  reservation minislot 191: idle
+ 192.000  reservation minislot 192: idle
+ 193.000  reservation minislot 193: idle
+ 194.000  reservation minislot 194: idle
+ 195.000  reservation minislot 195: idle
+ 196.000  reservation minislot 196: idle
+ 197.000  reservation minislot 197: idle
+ 198.000  link 1 TIMEOUT seq 1: Stop-and-Wait retries its outstanding frame
+ 198.000  reservation minislot 198: idle
+ 198.000  reservation minislot 199: link 1 attempts reservation for seq 1
+ 199.000  reservation minislot 199: link 1 succeeds for seq 1
+ 199.000  link 1 starts data tx seq 1 (retransmission)
+ 200.000  reservation minislot 200: idle
+ 201.000  link 1 end tx seq 1 (attempt 2): ok
+ 201.000  reservation minislot 201: idle
+ 202.000  reservation minislot 202: idle
+ 203.000  reservation minislot 203: idle
+ 204.000  reservation minislot 204: idle
+ 205.000  reservation minislot 205: idle
+ 206.000  link 1 rx seq 1 (duplicate), N(R)=2, ACK LOST
+ 206.000  reservation minislot 206: idle
+ 207.000  reservation minislot 207: idle
+ 208.000  reservation minislot 208: idle
+ 209.000  reservation minislot 209: idle
+ 210.000  reservation minislot 210: idle
+ 211.000  reservation minislot 211: idle
+ 212.000  reservation minislot 212: idle
+ 213.000  reservation minislot 213: idle
+ 214.000  reservation minislot 214: idle
+ 215.000  reservation minislot 215: idle
+ 216.000  link 1 TIMEOUT seq 1: Stop-and-Wait retries its outstanding frame
+ 216.000  reservation minislot 216: idle
+ 216.000  reservation minislot 217: link 1 attempts reservation for seq 1
+ 217.000  reservation minislot 217: link 1 succeeds for seq 1
+ 217.000  link 1 starts data tx seq 1 (retransmission)
+ 218.000  reservation minislot 218: idle
+ 219.000  link 1 end tx seq 1 (attempt 3): ok
+ 219.000  reservation minislot 219: idle
+ 220.000  reservation minislot 220: idle
+ 221.000  reservation minislot 221: idle
+ 222.000  reservation minislot 222: idle
+ 223.000  reservation minislot 223: idle
+ 224.000  link 1 rx seq 1 (duplicate), N(R)=2, ACK sent
+ 224.000  reservation minislot 224: idle
+ 225.000  reservation minislot 225: idle
+ 226.000  reservation minislot 226: idle
+ 227.000  reservation minislot 227: idle
+ 228.000  reservation minislot 228: idle
+ 229.000  link 1 ACK(seq 1, N(R)=2) arrives, oldest_unacked=2
+
+GBN
+   0.000  reservation minislot 1: link 1 attempts reservation for seq 0
+   0.000  reservation minislot 1: link 2 attempts reservation for seq 0
+   1.000  reservation minislot 1: collision between links [1, 2]
+   1.000  link 1 backs off 4 minislot(s), retries at minislot 6
+   1.000  link 2 backs off 2 minislot(s), retries at minislot 4
+   2.000  reservation minislot 2: idle
+   3.000  reservation minislot 3: idle
+   3.000  reservation minislot 4: link 2 retries reservation for seq 0 (backoff expired)
+   4.000  reservation minislot 4: link 2 succeeds for seq 0
+   4.000  link 2 starts data tx seq 0 (new)
+   4.000  reservation minislot 5: link 2 attempts reservation for seq 1
+   5.000  reservation minislot 5: link 2 succeeds for seq 1
+   5.000  reservation minislot 6: link 1 retries reservation for seq 0 (backoff expired)
+   6.000  link 2 end tx seq 0 (attempt 1): ok
+   6.000  link 2 starts data tx seq 1 (new)
+   6.000  reservation minislot 6: link 1 succeeds for seq 0
+   6.000  reservation minislot 7: link 1 attempts reservation for seq 1
+   7.000  reservation minislot 7: link 1 succeeds for seq 1
+   8.000  link 2 end tx seq 1 (attempt 1): ok
+   8.000  link 1 starts data tx seq 0 (new)
+   8.000  reservation minislot 8: idle
+   9.000  reservation minislot 9: idle
+  10.000  link 1 end tx seq 0 (attempt 1): ok
+  10.000  link 1 starts data tx seq 1 (new)
+  10.000  reservation minislot 10: idle
+  11.000  link 2 rx seq 0 (accepted), N(R)=1, ACK LOST
+  11.000  reservation minislot 11: idle
+  12.000  link 1 end tx seq 1 (attempt 1): ok
+  12.000  reservation minislot 12: idle
+  13.000  link 2 rx seq 1 (accepted), N(R)=2, ACK LOST
+  13.000  reservation minislot 13: idle
+  14.000  reservation minislot 14: idle
+  15.000  link 1 rx seq 0 (accepted), N(R)=1, ACK LOST
+  15.000  reservation minislot 15: idle
+  16.000  reservation minislot 16: idle
+  17.000  link 1 rx seq 1 (accepted), N(R)=2, ACK sent
+  17.000  reservation minislot 17: idle
+  18.000  reservation minislot 18: idle
+  19.000  reservation minislot 19: idle
+  20.000  reservation minislot 20: idle
+  21.000  link 2 TIMEOUT seq 0: Go-Back-N retransmits outstanding frames
+  21.000  reservation minislot 21: idle
+  21.000  reservation minislot 22: link 2 attempts reservation for seq 0
+  22.000  link 1 ACK(seq 1, N(R)=2) arrives, oldest_unacked=2
+  22.000  reservation minislot 22: link 2 succeeds for seq 0
+  22.000  link 2 starts data tx seq 0 (retransmission)
+  22.000  reservation minislot 23: link 2 attempts reservation for seq 1
+  23.000  reservation minislot 23: link 2 succeeds for seq 1
+  24.000  link 2 end tx seq 0 (attempt 2): ok
+  24.000  link 2 starts data tx seq 1 (retransmission)
+  24.000  reservation minislot 24: idle
+  25.000  reservation minislot 25: idle
+  26.000  link 2 end tx seq 1 (attempt 2): LOST
+  26.000  reservation minislot 26: idle
+  27.000  reservation minislot 27: idle
+  28.000  reservation minislot 28: idle
+  29.000  link 2 rx seq 0 (duplicate), N(R)=2, ACK LOST
+  29.000  reservation minislot 29: idle
+  30.000  reservation minislot 30: idle
+  31.000  reservation minislot 31: idle
+  32.000  reservation minislot 32: idle
+  33.000  reservation minislot 33: idle
   34.000  reservation minislot 34: idle
   35.000  reservation minislot 35: idle
   36.000  reservation minislot 36: idle
   37.000  reservation minislot 37: idle
   38.000  reservation minislot 38: idle
-  39.000  link 2 rx seq 1 (duplicate), N(R)=2, ACK sent
-  39.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
-  39.000  reservation minislot 39: link 1 attempts reservation for seq 0
-  39.000  reservation minislot 39: link 1 succeeds for seq 0
-  39.000  link 1 starts data tx seq 0 (retransmission)
-  40.000  reservation minislot 40: idle
-  41.000  link 1 end tx seq 0 (attempt 3): LOST
-  41.000  reservation minislot 41: idle
+  39.000  link 2 TIMEOUT seq 0: Go-Back-N retransmits outstanding frames
+  39.000  reservation minislot 39: idle
+  39.000  reservation minislot 40: link 2 attempts reservation for seq 0
+  40.000  reservation minislot 40: link 2 succeeds for seq 0
+  40.000  link 2 starts data tx seq 0 (retransmission)
+  40.000  reservation minislot 41: link 2 attempts reservation for seq 1
+  41.000  reservation minislot 41: link 2 succeeds for seq 1
+  42.000  link 2 end tx seq 0 (attempt 3): LOST
+  42.000  link 2 starts data tx seq 1 (retransmission)
   42.000  reservation minislot 42: idle
   43.000  reservation minislot 43: idle
-  44.000  link 2 ACK(seq 1, N(R)=2) arrives, oldest_unacked=2
+  44.000  link 2 end tx seq 1 (attempt 3): LOST
   44.000  reservation minislot 44: idle
   45.000  reservation minislot 45: idle
   46.000  reservation minislot 46: idle
@@ -86,19 +398,23 @@ S&W
   53.000  reservation minislot 53: idle
   54.000  reservation minislot 54: idle
   55.000  reservation minislot 55: idle
-  56.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
-  56.000  reservation minislot 56: link 1 attempts reservation for seq 0
-  56.000  reservation minislot 56: link 1 succeeds for seq 0
-  56.000  link 1 starts data tx seq 0 (retransmission)
+  56.000  reservation minislot 56: idle
+  57.000  link 2 TIMEOUT seq 0: Go-Back-N retransmits outstanding frames
   57.000  reservation minislot 57: idle
-  58.000  link 1 end tx seq 0 (attempt 4): LOST
-  58.000  reservation minislot 58: idle
-  59.000  reservation minislot 59: idle
+  57.000  reservation minislot 58: link 2 attempts reservation for seq 0
+  58.000  reservation minislot 58: link 2 succeeds for seq 0
+  58.000  link 2 starts data tx seq 0 (retransmission)
+  58.000  reservation minislot 59: link 2 attempts reservation for seq 1
+  59.000  reservation minislot 59: link 2 succeeds for seq 1
+  60.000  link 2 end tx seq 0 (attempt 4): ok
+  60.000  link 2 starts data tx seq 1 (retransmission)
   60.000  reservation minislot 60: idle
   61.000  reservation minislot 61: idle
+  62.000  link 2 end tx seq 1 (attempt 4): LOST
   62.000  reservation minislot 62: idle
   63.000  reservation minislot 63: idle
   64.000  reservation minislot 64: idle
+  65.000  link 2 rx seq 0 (duplicate), N(R)=2, ACK LOST
   65.000  reservation minislot 65: idle
   66.000  reservation minislot 66: idle
   67.000  reservation minislot 67: idle
@@ -107,390 +423,92 @@ S&W
   70.000  reservation minislot 70: idle
   71.000  reservation minislot 71: idle
   72.000  reservation minislot 72: idle
-  73.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
-  73.000  reservation minislot 73: link 1 attempts reservation for seq 0
-  73.000  reservation minislot 73: link 1 succeeds for seq 0
-  73.000  link 1 starts data tx seq 0 (retransmission)
+  73.000  reservation minislot 73: idle
   74.000  reservation minislot 74: idle
-  75.000  link 1 end tx seq 0 (attempt 5): LOST
+  75.000  link 2 TIMEOUT seq 0: Go-Back-N retransmits outstanding frames
   75.000  reservation minislot 75: idle
-  76.000  reservation minislot 76: idle
-  77.000  reservation minislot 77: idle
+  75.000  reservation minislot 76: link 2 attempts reservation for seq 0
+  76.000  reservation minislot 76: link 2 succeeds for seq 0
+  76.000  link 2 starts data tx seq 0 (retransmission)
+  76.000  reservation minislot 77: link 2 attempts reservation for seq 1
+  77.000  reservation minislot 77: link 2 succeeds for seq 1
+  78.000  link 2 end tx seq 0 (attempt 5): LOST
+  78.000  link 2 starts data tx seq 1 (retransmission)
   78.000  reservation minislot 78: idle
   79.000  reservation minislot 79: idle
+  80.000  link 2 end tx seq 1 (attempt 5): ok
   80.000  reservation minislot 80: idle
   81.000  reservation minislot 81: idle
   82.000  reservation minislot 82: idle
   83.000  reservation minislot 83: idle
   84.000  reservation minislot 84: idle
+  85.000  link 2 rx seq 1 (duplicate), N(R)=2, ACK sent
   85.000  reservation minislot 85: idle
   86.000  reservation minislot 86: idle
   87.000  reservation minislot 87: idle
   88.000  reservation minislot 88: idle
   89.000  reservation minislot 89: idle
-  90.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
-  90.000  reservation minislot 90: link 1 attempts reservation for seq 0
-  90.000  reservation minislot 90: link 1 succeeds for seq 0
-  90.000  link 1 starts data tx seq 0 (retransmission)
-  91.000  reservation minislot 91: idle
-  92.000  link 1 end tx seq 0 (attempt 6): LOST
-  92.000  reservation minislot 92: idle
-  93.000  reservation minislot 93: idle
-  94.000  reservation minislot 94: idle
-  95.000  reservation minislot 95: idle
-  96.000  reservation minislot 96: idle
-  97.000  reservation minislot 97: idle
-  98.000  reservation minislot 98: idle
-  99.000  reservation minislot 99: idle
- 100.000  reservation minislot 100: idle
- 101.000  reservation minislot 101: idle
- 102.000  reservation minislot 102: idle
- 103.000  reservation minislot 103: idle
- 104.000  reservation minislot 104: idle
- 105.000  reservation minislot 105: idle
- 106.000  reservation minislot 106: idle
- 107.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
- 107.000  reservation minislot 107: link 1 attempts reservation for seq 0
- 107.000  reservation minislot 107: link 1 succeeds for seq 0
- 107.000  link 1 starts data tx seq 0 (retransmission)
- 108.000  reservation minislot 108: idle
- 109.000  link 1 end tx seq 0 (attempt 7): ok
- 109.000  reservation minislot 109: idle
- 110.000  reservation minislot 110: idle
- 111.000  reservation minislot 111: idle
- 112.000  reservation minislot 112: idle
- 113.000  reservation minislot 113: idle
- 114.000  link 1 rx seq 0 (duplicate), N(R)=1, ACK LOST
- 114.000  reservation minislot 114: idle
- 115.000  reservation minislot 115: idle
- 116.000  reservation minislot 116: idle
- 117.000  reservation minislot 117: idle
- 118.000  reservation minislot 118: idle
- 119.000  reservation minislot 119: idle
- 120.000  reservation minislot 120: idle
- 121.000  reservation minislot 121: idle
- 122.000  reservation minislot 122: idle
- 123.000  reservation minislot 123: idle
- 124.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
- 124.000  reservation minislot 124: link 1 attempts reservation for seq 0
- 124.000  reservation minislot 124: link 1 succeeds for seq 0
- 124.000  link 1 starts data tx seq 0 (retransmission)
- 125.000  reservation minislot 125: idle
- 126.000  link 1 end tx seq 0 (attempt 8): LOST
- 126.000  reservation minislot 126: idle
- 127.000  reservation minislot 127: idle
- 128.000  reservation minislot 128: idle
- 129.000  reservation minislot 129: idle
- 130.000  reservation minislot 130: idle
- 131.000  reservation minislot 131: idle
- 132.000  reservation minislot 132: idle
- 133.000  reservation minislot 133: idle
- 134.000  reservation minislot 134: idle
- 135.000  reservation minislot 135: idle
- 136.000  reservation minislot 136: idle
- 137.000  reservation minislot 137: idle
- 138.000  reservation minislot 138: idle
- 139.000  reservation minislot 139: idle
- 140.000  reservation minislot 140: idle
- 141.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
- 141.000  reservation minislot 141: link 1 attempts reservation for seq 0
- 141.000  reservation minislot 141: link 1 succeeds for seq 0
- 141.000  link 1 starts data tx seq 0 (retransmission)
- 142.000  reservation minislot 142: idle
- 143.000  link 1 end tx seq 0 (attempt 9): LOST
- 143.000  reservation minislot 143: idle
- 144.000  reservation minislot 144: idle
- 145.000  reservation minislot 145: idle
- 146.000  reservation minislot 146: idle
- 147.000  reservation minislot 147: idle
- 148.000  reservation minislot 148: idle
- 149.000  reservation minislot 149: idle
- 150.000  reservation minislot 150: idle
- 151.000  reservation minislot 151: idle
- 152.000  reservation minislot 152: idle
- 153.000  reservation minislot 153: idle
- 154.000  reservation minislot 154: idle
- 155.000  reservation minislot 155: idle
- 156.000  reservation minislot 156: idle
- 157.000  reservation minislot 157: idle
- 158.000  link 1 TIMEOUT seq 0: Stop-and-Wait retries its outstanding frame
- 158.000  reservation minislot 158: link 1 attempts reservation for seq 0
- 158.000  reservation minislot 158: link 1 succeeds for seq 0
- 158.000  link 1 starts data tx seq 0 (retransmission)
- 159.000  reservation minislot 159: idle
- 160.000  link 1 end tx seq 0 (attempt 10): ok
- 160.000  reservation minislot 160: idle
- 161.000  reservation minislot 161: idle
- 162.000  reservation minislot 162: idle
- 163.000  reservation minislot 163: idle
- 164.000  reservation minislot 164: idle
- 165.000  link 1 rx seq 0 (duplicate), N(R)=1, ACK sent
- 165.000  reservation minislot 165: idle
- 166.000  reservation minislot 166: idle
- 167.000  reservation minislot 167: idle
- 168.000  reservation minislot 168: idle
- 169.000  reservation minislot 169: idle
- 170.000  link 1 ACK(seq 0, N(R)=1) arrives, oldest_unacked=1
- 170.000  reservation minislot 170: link 1 attempts reservation for seq 1
- 170.000  reservation minislot 170: link 1 succeeds for seq 1
- 170.000  link 1 starts data tx seq 1 (new)
- 171.000  reservation minislot 171: idle
- 172.000  link 1 end tx seq 1 (attempt 1): ok
- 172.000  reservation minislot 172: idle
- 173.000  reservation minislot 173: idle
- 174.000  reservation minislot 174: idle
- 175.000  reservation minislot 175: idle
- 176.000  reservation minislot 176: idle
- 177.000  link 1 rx seq 1 (accepted), N(R)=2, ACK LOST
- 177.000  reservation minislot 177: idle
- 178.000  reservation minislot 178: idle
- 179.000  reservation minislot 179: idle
- 180.000  reservation minislot 180: idle
- 181.000  reservation minislot 181: idle
- 182.000  reservation minislot 182: idle
- 183.000  reservation minislot 183: idle
- 184.000  reservation minislot 184: idle
- 185.000  reservation minislot 185: idle
- 186.000  reservation minislot 186: idle
- 187.000  link 1 TIMEOUT seq 1: Stop-and-Wait retries its outstanding frame
- 187.000  reservation minislot 187: link 1 attempts reservation for seq 1
- 187.000  reservation minislot 187: link 1 succeeds for seq 1
- 187.000  link 1 starts data tx seq 1 (retransmission)
- 188.000  reservation minislot 188: idle
- 189.000  link 1 end tx seq 1 (attempt 2): ok
- 189.000  reservation minislot 189: idle
- 190.000  reservation minislot 190: idle
- 191.000  reservation minislot 191: idle
- 192.000  reservation minislot 192: idle
- 193.000  reservation minislot 193: idle
- 194.000  link 1 rx seq 1 (duplicate), N(R)=2, ACK LOST
- 194.000  reservation minislot 194: idle
- 195.000  reservation minislot 195: idle
- 196.000  reservation minislot 196: idle
- 197.000  reservation minislot 197: idle
- 198.000  reservation minislot 198: idle
- 199.000  reservation minislot 199: idle
- 200.000  reservation minislot 200: idle
- 201.000  reservation minislot 201: idle
- 202.000  reservation minislot 202: idle
- 203.000  reservation minislot 203: idle
- 204.000  link 1 TIMEOUT seq 1: Stop-and-Wait retries its outstanding frame
- 204.000  reservation minislot 204: link 1 attempts reservation for seq 1
- 204.000  reservation minislot 204: link 1 succeeds for seq 1
- 204.000  link 1 starts data tx seq 1 (retransmission)
- 205.000  reservation minislot 205: idle
- 206.000  link 1 end tx seq 1 (attempt 3): ok
- 206.000  reservation minislot 206: idle
- 207.000  reservation minislot 207: idle
- 208.000  reservation minislot 208: idle
- 209.000  reservation minislot 209: idle
- 210.000  reservation minislot 210: idle
- 211.000  link 1 rx seq 1 (duplicate), N(R)=2, ACK sent
- 211.000  reservation minislot 211: idle
- 212.000  reservation minislot 212: idle
- 213.000  reservation minislot 213: idle
- 214.000  reservation minislot 214: idle
- 215.000  reservation minislot 215: idle
- 216.000  link 1 ACK(seq 1, N(R)=2) arrives, oldest_unacked=2
-
-GBN
-   1.000  reservation minislot 1: link 1 attempts reservation for seq 0
-   1.000  reservation minislot 1: link 2 attempts reservation for seq 0
-   1.000  reservation minislot 1: collision between links [1, 2]
-   1.000  link 1 backs off 4 minislot(s), retries at minislot 5
-   1.000  link 2 backs off 2 minislot(s), retries at minislot 3
-   2.000  reservation minislot 2: idle
-   3.000  reservation minislot 3: link 2 retries reservation for seq 0 (backoff expired)
-   3.000  reservation minislot 3: link 2 succeeds for seq 0
-   3.000  link 2 starts data tx seq 0 (new)
-   4.000  reservation minislot 4: link 2 attempts reservation for seq 1
-   4.000  reservation minislot 4: link 2 succeeds for seq 1
-   5.000  link 2 end tx seq 0 (attempt 1): ok
-   5.000  link 2 starts data tx seq 1 (new)
-   5.000  reservation minislot 5: link 1 retries reservation for seq 0 (backoff expired)
-   5.000  reservation minislot 5: link 1 succeeds for seq 0
-   6.000  reservation minislot 6: link 1 attempts reservation for seq 1
-   6.000  reservation minislot 6: link 1 succeeds for seq 1
-   7.000  link 2 end tx seq 1 (attempt 1): ok
-   7.000  link 1 starts data tx seq 0 (new)
-   7.000  reservation minislot 7: idle
-   8.000  reservation minislot 8: idle
-   9.000  link 1 end tx seq 0 (attempt 1): ok
-   9.000  link 1 starts data tx seq 1 (new)
-   9.000  reservation minislot 9: idle
-  10.000  link 2 rx seq 0 (accepted), N(R)=1, ACK LOST
-  10.000  reservation minislot 10: idle
-  11.000  link 1 end tx seq 1 (attempt 1): ok
-  11.000  reservation minislot 11: idle
-  12.000  link 2 rx seq 1 (accepted), N(R)=2, ACK LOST
-  12.000  reservation minislot 12: idle
-  13.000  reservation minislot 13: idle
-  14.000  link 1 rx seq 0 (accepted), N(R)=1, ACK LOST
-  14.000  reservation minislot 14: idle
-  15.000  reservation minislot 15: idle
-  16.000  link 1 rx seq 1 (accepted), N(R)=2, ACK sent
-  16.000  reservation minislot 16: idle
-  17.000  reservation minislot 17: idle
-  18.000  reservation minislot 18: idle
-  19.000  reservation minislot 19: idle
-  20.000  link 2 TIMEOUT seq 0: Go-Back-N retransmits outstanding frames
-  20.000  reservation minislot 20: link 2 attempts reservation for seq 0
-  20.000  reservation minislot 20: link 2 succeeds for seq 0
-  20.000  link 2 starts data tx seq 0 (retransmission)
-  21.000  link 1 ACK(seq 1, N(R)=2) arrives, oldest_unacked=2
-  21.000  reservation minislot 21: link 2 attempts reservation for seq 1
-  21.000  reservation minislot 21: link 2 succeeds for seq 1
-  22.000  link 2 end tx seq 0 (attempt 2): ok
-  22.000  link 2 starts data tx seq 1 (retransmission)
-  22.000  reservation minislot 22: idle
-  23.000  reservation minislot 23: idle
-  24.000  link 2 end tx seq 1 (attempt 2): LOST
-  24.000  reservation minislot 24: idle
-  25.000  reservation minislot 25: idle
-  26.000  reservation minislot 26: idle
-  27.000  link 2 rx seq 0 (duplicate), N(R)=2, ACK LOST
-  27.000  reservation minislot 27: idle
-  28.000  reservation minislot 28: idle
-  29.000  reservation minislot 29: idle
-  30.000  reservation minislot 30: idle
-  31.000  reservation minislot 31: idle
-  32.000  reservation minislot 32: idle
-  33.000  reservation minislot 33: idle
-  34.000  reservation minislot 34: idle
-  35.000  reservation minislot 35: idle
-  36.000  reservation minislot 36: idle
-  37.000  link 2 TIMEOUT seq 0: Go-Back-N retransmits outstanding frames
-  37.000  reservation minislot 37: link 2 attempts reservation for seq 0
-  37.000  reservation minislot 37: link 2 succeeds for seq 0
-  37.000  link 2 starts data tx seq 0 (retransmission)
-  38.000  reservation minislot 38: link 2 attempts reservation for seq 1
-  38.000  reservation minislot 38: link 2 succeeds for seq 1
-  39.000  link 2 end tx seq 0 (attempt 3): LOST
-  39.000  link 2 starts data tx seq 1 (retransmission)
-  39.000  reservation minislot 39: idle
-  40.000  reservation minislot 40: idle
-  41.000  link 2 end tx seq 1 (attempt 3): LOST
-  41.000  reservation minislot 41: idle
-  42.000  reservation minislot 42: idle
-  43.000  reservation minislot 43: idle
-  44.000  reservation minislot 44: idle
-  45.000  reservation minislot 45: idle
-  46.000  reservation minislot 46: idle
-  47.000  reservation minislot 47: idle
-  48.000  reservation minislot 48: idle
-  49.000  reservation minislot 49: idle
-  50.000  reservation minislot 50: idle
-  51.000  reservation minislot 51: idle
-  52.000  reservation minislot 52: idle
-  53.000  reservation minislot 53: idle
-  54.000  link 2 TIMEOUT seq 0: Go-Back-N retransmits outstanding frames
-  54.000  reservation minislot 54: link 2 attempts reservation for seq 0
-  54.000  reservation minislot 54: link 2 succeeds for seq 0
-  54.000  link 2 starts data tx seq 0 (retransmission)
-  55.000  reservation minislot 55: link 2 attempts reservation for seq 1
-  55.000  reservation minislot 55: link 2 succeeds for seq 1
-  56.000  link 2 end tx seq 0 (attempt 4): ok
-  56.000  link 2 starts data tx seq 1 (retransmission)
-  56.000  reservation minislot 56: idle
-  57.000  reservation minislot 57: idle
-  58.000  link 2 end tx seq 1 (attempt 4): LOST
-  58.000  reservation minislot 58: idle
-  59.000  reservation minislot 59: idle
-  60.000  reservation minislot 60: idle
-  61.000  link 2 rx seq 0 (duplicate), N(R)=2, ACK LOST
-  61.000  reservation minislot 61: idle
-  62.000  reservation minislot 62: idle
-  63.000  reservation minislot 63: idle
-  64.000  reservation minislot 64: idle
-  65.000  reservation minislot 65: idle
-  66.000  reservation minislot 66: idle
-  67.000  reservation minislot 67: idle
-  68.000  reservation minislot 68: idle
-  69.000  reservation minislot 69: idle
-  70.000  reservation minislot 70: idle
-  71.000  link 2 TIMEOUT seq 0: Go-Back-N retransmits outstanding frames
-  71.000  reservation minislot 71: link 2 attempts reservation for seq 0
-  71.000  reservation minislot 71: link 2 succeeds for seq 0
-  71.000  link 2 starts data tx seq 0 (retransmission)
-  72.000  reservation minislot 72: link 2 attempts reservation for seq 1
-  72.000  reservation minislot 72: link 2 succeeds for seq 1
-  73.000  link 2 end tx seq 0 (attempt 5): LOST
-  73.000  link 2 starts data tx seq 1 (retransmission)
-  73.000  reservation minislot 73: idle
-  74.000  reservation minislot 74: idle
-  75.000  link 2 end tx seq 1 (attempt 5): ok
-  75.000  reservation minislot 75: idle
-  76.000  reservation minislot 76: idle
-  77.000  reservation minislot 77: idle
-  78.000  reservation minislot 78: idle
-  79.000  reservation minislot 79: idle
-  80.000  link 2 rx seq 1 (duplicate), N(R)=2, ACK sent
-  80.000  reservation minislot 80: idle
-  81.000  reservation minislot 81: idle
-  82.000  reservation minislot 82: idle
-  83.000  reservation minislot 83: idle
-  84.000  reservation minislot 84: idle
-  85.000  link 2 ACK(seq 1, N(R)=2) arrives, oldest_unacked=2
+  90.000  link 2 ACK(seq 1, N(R)=2) arrives, oldest_unacked=2
 
 SR Wr=2
-   1.000  reservation minislot 1: link 1 attempts reservation for seq 0
-   1.000  reservation minislot 1: link 2 attempts reservation for seq 0
+   0.000  reservation minislot 1: link 1 attempts reservation for seq 0
+   0.000  reservation minislot 1: link 2 attempts reservation for seq 0
    1.000  reservation minislot 1: collision between links [1, 2]
-   1.000  link 1 backs off 4 minislot(s), retries at minislot 5
-   1.000  link 2 backs off 2 minislot(s), retries at minislot 3
+   1.000  link 1 backs off 4 minislot(s), retries at minislot 6
+   1.000  link 2 backs off 2 minislot(s), retries at minislot 4
    2.000  reservation minislot 2: idle
-   3.000  reservation minislot 3: link 2 retries reservation for seq 0 (backoff expired)
-   3.000  reservation minislot 3: link 2 succeeds for seq 0
-   3.000  link 2 starts data tx seq 0 (new)
-   4.000  reservation minislot 4: link 2 attempts reservation for seq 1
-   4.000  reservation minislot 4: link 2 succeeds for seq 1
-   5.000  link 2 end tx seq 0 (attempt 1): ok
-   5.000  link 2 starts data tx seq 1 (new)
-   5.000  reservation minislot 5: link 1 retries reservation for seq 0 (backoff expired)
-   5.000  reservation minislot 5: link 1 succeeds for seq 0
-   6.000  reservation minislot 6: link 1 attempts reservation for seq 1
-   6.000  reservation minislot 6: link 1 succeeds for seq 1
-   7.000  link 2 end tx seq 1 (attempt 1): ok
-   7.000  link 1 starts data tx seq 0 (new)
-   7.000  reservation minislot 7: idle
+   3.000  reservation minislot 3: idle
+   3.000  reservation minislot 4: link 2 retries reservation for seq 0 (backoff expired)
+   4.000  reservation minislot 4: link 2 succeeds for seq 0
+   4.000  link 2 starts data tx seq 0 (new)
+   4.000  reservation minislot 5: link 2 attempts reservation for seq 1
+   5.000  reservation minislot 5: link 2 succeeds for seq 1
+   5.000  reservation minislot 6: link 1 retries reservation for seq 0 (backoff expired)
+   6.000  link 2 end tx seq 0 (attempt 1): ok
+   6.000  link 2 starts data tx seq 1 (new)
+   6.000  reservation minislot 6: link 1 succeeds for seq 0
+   6.000  reservation minislot 7: link 1 attempts reservation for seq 1
+   7.000  reservation minislot 7: link 1 succeeds for seq 1
+   8.000  link 2 end tx seq 1 (attempt 1): ok
+   8.000  link 1 starts data tx seq 0 (new)
    8.000  reservation minislot 8: idle
-   9.000  link 1 end tx seq 0 (attempt 1): ok
-   9.000  link 1 starts data tx seq 1 (new)
    9.000  reservation minislot 9: idle
-  10.000  link 2 rx seq 0 (accepted), N(R)=1, ACK LOST
+  10.000  link 1 end tx seq 0 (attempt 1): ok
+  10.000  link 1 starts data tx seq 1 (new)
   10.000  reservation minislot 10: idle
-  11.000  link 1 end tx seq 1 (attempt 1): ok
+  11.000  link 2 rx seq 0 (accepted), N(R)=1, ACK LOST
   11.000  reservation minislot 11: idle
-  12.000  link 2 rx seq 1 (accepted), N(R)=2, ACK LOST
+  12.000  link 1 end tx seq 1 (attempt 1): ok
   12.000  reservation minislot 12: idle
+  13.000  link 2 rx seq 1 (accepted), N(R)=2, ACK LOST
   13.000  reservation minislot 13: idle
-  14.000  link 1 rx seq 0 (accepted), N(R)=1, ACK LOST
   14.000  reservation minislot 14: idle
+  15.000  link 1 rx seq 0 (accepted), N(R)=1, ACK LOST
   15.000  reservation minislot 15: idle
-  16.000  link 1 rx seq 1 (accepted), N(R)=2, ACK sent
   16.000  reservation minislot 16: idle
+  17.000  link 1 rx seq 1 (accepted), N(R)=2, ACK sent
   17.000  reservation minislot 17: idle
   18.000  reservation minislot 18: idle
   19.000  reservation minislot 19: idle
-  20.000  link 2 TIMEOUT seq 0: Selective Repeat retries this frame
-  20.000  reservation minislot 20: link 2 attempts reservation for seq 0
-  20.000  reservation minislot 20: link 2 succeeds for seq 0
-  20.000  link 2 starts data tx seq 0 (retransmission)
-  21.000  link 1 ACK(seq 1, N(R)=2) arrives, oldest_unacked=2
+  20.000  reservation minislot 20: idle
+  21.000  link 2 TIMEOUT seq 0: Selective Repeat retries this frame
   21.000  reservation minislot 21: idle
-  22.000  link 2 end tx seq 0 (attempt 2): ok
-  22.000  link 2 TIMEOUT seq 1: Selective Repeat retries this frame
-  22.000  reservation minislot 22: link 2 attempts reservation for seq 1
-  22.000  reservation minislot 22: link 2 succeeds for seq 1
-  22.000  link 2 starts data tx seq 1 (retransmission)
+  21.000  reservation minislot 22: link 2 attempts reservation for seq 0
+  22.000  link 1 ACK(seq 1, N(R)=2) arrives, oldest_unacked=2
+  22.000  reservation minislot 22: link 2 succeeds for seq 0
+  22.000  link 2 starts data tx seq 0 (retransmission)
+  23.000  link 2 TIMEOUT seq 1: Selective Repeat retries this frame
   23.000  reservation minislot 23: idle
-  24.000  link 2 end tx seq 1 (attempt 2): LOST
-  24.000  reservation minislot 24: idle
+  23.000  reservation minislot 24: link 2 attempts reservation for seq 1
+  24.000  link 2 end tx seq 0 (attempt 2): ok
+  24.000  reservation minislot 24: link 2 succeeds for seq 1
+  24.000  link 2 starts data tx seq 1 (retransmission)
   25.000  reservation minislot 25: idle
+  26.000  link 2 end tx seq 1 (attempt 2): LOST
   26.000  reservation minislot 26: idle
-  27.000  link 2 rx seq 0 (duplicate), N(R)=2, ACK LOST
   27.000  reservation minislot 27: idle
   28.000  reservation minislot 28: idle
+  29.000  link 2 rx seq 0 (duplicate), N(R)=2, ACK LOST
   29.000  reservation minislot 29: idle
   30.000  reservation minislot 30: idle
   31.000  reservation minislot 31: idle
@@ -499,21 +517,21 @@ SR Wr=2
   34.000  reservation minislot 34: idle
   35.000  reservation minislot 35: idle
   36.000  reservation minislot 36: idle
-  37.000  link 2 TIMEOUT seq 0: Selective Repeat retries this frame
-  37.000  reservation minislot 37: link 2 attempts reservation for seq 0
-  37.000  reservation minislot 37: link 2 succeeds for seq 0
-  37.000  link 2 starts data tx seq 0 (retransmission)
+  37.000  reservation minislot 37: idle
   38.000  reservation minislot 38: idle
-  39.000  link 2 end tx seq 0 (attempt 3): LOST
-  39.000  link 2 TIMEOUT seq 1: Selective Repeat retries this frame
-  39.000  reservation minislot 39: link 2 attempts reservation for seq 1
-  39.000  reservation minislot 39: link 2 succeeds for seq 1
-  39.000  link 2 starts data tx seq 1 (retransmission)
-  40.000  reservation minislot 40: idle
-  41.000  link 2 end tx seq 1 (attempt 3): LOST
+  39.000  link 2 TIMEOUT seq 0: Selective Repeat retries this frame
+  39.000  reservation minislot 39: idle
+  39.000  reservation minislot 40: link 2 attempts reservation for seq 0
+  40.000  reservation minislot 40: link 2 succeeds for seq 0
+  40.000  link 2 starts data tx seq 0 (retransmission)
+  41.000  link 2 TIMEOUT seq 1: Selective Repeat retries this frame
   41.000  reservation minislot 41: idle
-  42.000  reservation minislot 42: idle
+  41.000  reservation minislot 42: link 2 attempts reservation for seq 1
+  42.000  link 2 end tx seq 0 (attempt 3): LOST
+  42.000  reservation minislot 42: link 2 succeeds for seq 1
+  42.000  link 2 starts data tx seq 1 (retransmission)
   43.000  reservation minislot 43: idle
+  44.000  link 2 end tx seq 1 (attempt 3): LOST
   44.000  reservation minislot 44: idle
   45.000  reservation minislot 45: idle
   46.000  reservation minislot 46: idle
@@ -524,53 +542,58 @@ SR Wr=2
   51.000  reservation minislot 51: idle
   52.000  reservation minislot 52: idle
   53.000  reservation minislot 53: idle
-  54.000  link 2 TIMEOUT seq 0: Selective Repeat retries this frame
-  54.000  reservation minislot 54: link 2 attempts reservation for seq 0
-  54.000  reservation minislot 54: link 2 succeeds for seq 0
-  54.000  link 2 starts data tx seq 0 (retransmission)
+  54.000  reservation minislot 54: idle
   55.000  reservation minislot 55: idle
-  56.000  link 2 end tx seq 0 (attempt 4): ok
-  56.000  link 2 TIMEOUT seq 1: Selective Repeat retries this frame
-  56.000  reservation minislot 56: link 2 attempts reservation for seq 1
-  56.000  reservation minislot 56: link 2 succeeds for seq 1
-  56.000  link 2 starts data tx seq 1 (retransmission)
+  56.000  reservation minislot 56: idle
+  57.000  link 2 TIMEOUT seq 0: Selective Repeat retries this frame
   57.000  reservation minislot 57: idle
-  58.000  link 2 end tx seq 1 (attempt 4): LOST
-  58.000  reservation minislot 58: idle
+  57.000  reservation minislot 58: link 2 attempts reservation for seq 0
+  58.000  reservation minislot 58: link 2 succeeds for seq 0
+  58.000  link 2 starts data tx seq 0 (retransmission)
+  59.000  link 2 TIMEOUT seq 1: Selective Repeat retries this frame
   59.000  reservation minislot 59: idle
-  60.000  reservation minislot 60: idle
-  61.000  link 2 rx seq 0 (duplicate), N(R)=2, ACK LOST
+  59.000  reservation minislot 60: link 2 attempts reservation for seq 1
+  60.000  link 2 end tx seq 0 (attempt 4): ok
+  60.000  reservation minislot 60: link 2 succeeds for seq 1
+  60.000  link 2 starts data tx seq 1 (retransmission)
   61.000  reservation minislot 61: idle
+  62.000  link 2 end tx seq 1 (attempt 4): LOST
   62.000  reservation minislot 62: idle
   63.000  reservation minislot 63: idle
   64.000  reservation minislot 64: idle
+  65.000  link 2 rx seq 0 (duplicate), N(R)=2, ACK LOST
   65.000  reservation minislot 65: idle
   66.000  reservation minislot 66: idle
   67.000  reservation minislot 67: idle
   68.000  reservation minislot 68: idle
   69.000  reservation minislot 69: idle
   70.000  reservation minislot 70: idle
-  71.000  link 2 TIMEOUT seq 0: Selective Repeat retries this frame
-  71.000  reservation minislot 71: link 2 attempts reservation for seq 0
-  71.000  reservation minislot 71: link 2 succeeds for seq 0
-  71.000  link 2 starts data tx seq 0 (retransmission)
+  71.000  reservation minislot 71: idle
   72.000  reservation minislot 72: idle
-  73.000  link 2 end tx seq 0 (attempt 5): LOST
-  73.000  link 2 TIMEOUT seq 1: Selective Repeat retries this frame
-  73.000  reservation minislot 73: link 2 attempts reservation for seq 1
-  73.000  reservation minislot 73: link 2 succeeds for seq 1
-  73.000  link 2 starts data tx seq 1 (retransmission)
+  73.000  reservation minislot 73: idle
   74.000  reservation minislot 74: idle
-  75.000  link 2 end tx seq 1 (attempt 5): ok
+  75.000  link 2 TIMEOUT seq 0: Selective Repeat retries this frame
   75.000  reservation minislot 75: idle
-  76.000  reservation minislot 76: idle
+  75.000  reservation minislot 76: link 2 attempts reservation for seq 0
+  76.000  reservation minislot 76: link 2 succeeds for seq 0
+  76.000  link 2 starts data tx seq 0 (retransmission)
+  77.000  link 2 TIMEOUT seq 1: Selective Repeat retries this frame
   77.000  reservation minislot 77: idle
-  78.000  reservation minislot 78: idle
+  77.000  reservation minislot 78: link 2 attempts reservation for seq 1
+  78.000  link 2 end tx seq 0 (attempt 5): LOST
+  78.000  reservation minislot 78: link 2 succeeds for seq 1
+  78.000  link 2 starts data tx seq 1 (retransmission)
   79.000  reservation minislot 79: idle
-  80.000  link 2 rx seq 1 (duplicate), N(R)=2, ACK sent
+  80.000  link 2 end tx seq 1 (attempt 5): ok
   80.000  reservation minislot 80: idle
   81.000  reservation minislot 81: idle
   82.000  reservation minislot 82: idle
   83.000  reservation minislot 83: idle
   84.000  reservation minislot 84: idle
-  85.000  link 2 ACK(seq 1, N(R)=2) arrives, oldest_unacked=2
+  85.000  link 2 rx seq 1 (duplicate), N(R)=2, ACK sent
+  85.000  reservation minislot 85: idle
+  86.000  reservation minislot 86: idle
+  87.000  reservation minislot 87: idle
+  88.000  reservation minislot 88: idle
+  89.000  reservation minislot 89: idle
+  90.000  link 2 ACK(seq 1, N(R)=2) arrives, oldest_unacked=2

@@ -15,7 +15,7 @@ import heapq
 import random
 from collections import deque
 
-TX_END, DATA_ARRIVAL, ACK_ARRIVAL, TIMEOUT, RESERVATION_SLOT = range(5)
+TX_END, DATA_ARRIVAL, ACK_ARRIVAL, TIMEOUT, RESERVATION_RESULT, RESERVATION_SLOT = range(6)
 LINK_IDS = (1, 2)
 METRIC_LABELS = {
     "efficiency": "Shared data-channel efficiency",
@@ -70,7 +70,6 @@ def simulate(tm=1.0, td=2.0, ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.
     reservation_successes = 0
     reservation_collisions = 0
     reservation_idle_slots = 0
-    slot_index = 0
 
     links = {
         link_id: {
@@ -136,7 +135,7 @@ def simulate(tm=1.0, td=2.0, ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.
 
     for link_id in LINK_IDS:
         fill_send_window(link_id, 0.0)
-    heapq.heappush(event_queue, (tm, RESERVATION_SLOT, 0, slot_index, 0))
+    heapq.heappush(event_queue, (0.0, RESERVATION_SLOT, 0, 0, 0))
 
     now = 0.0
     while event_queue:
@@ -261,6 +260,41 @@ def simulate(tm=1.0, td=2.0, ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.
                               "Selective Repeat retries this frame")
                     request_reservation(link_id, seq, "retransmission", now)
 
+        elif event_type == RESERVATION_RESULT:
+            contenders = detail
+            if len(contenders) == 1:
+                granted_link, granted_seq, reason = contenders[0]
+                retry_at_slot.pop((granted_link, granted_seq), None)
+                data_queue.append((granted_link, granted_seq, reason))
+                reservation_successes += 1
+                if trace:
+                    print(f"{now:8.3f}  reservation minislot {seq + 1}: "
+                          f"link {granted_link} succeeds for seq {granted_seq}")
+            elif len(contenders) > 1:
+                reservation_collisions += 1
+                if trace:
+                    print(f"{now:8.3f}  reservation minislot {seq + 1}: "
+                          f"collision between links "
+                          f"{[link_id for link_id, _, _ in contenders]}")
+                for contender, request_seq, reason in contenders:
+                    reservation_queues[contender].appendleft(
+                        (request_seq, reason)
+                    )
+                    backoff = random_generator.randint(
+                        1, reservation_backoff_max
+                    )
+                    retry_at_slot[(contender, request_seq)] = (
+                        seq + backoff + 1
+                    )
+                    if trace:
+                        print(f"{now:8.3f}  link {contender} backs off "
+                              f"{backoff} minislot(s), retries at minislot "
+                              f"{seq + backoff + 2}")
+            else:
+                reservation_idle_slots += 1
+                if trace:
+                    print(f"{now:8.3f}  reservation minislot {seq + 1}: idle")
+
         elif event_type == RESERVATION_SLOT:
             clean_pending_requests()
             if reservation_mode == "scheduled":
@@ -274,63 +308,39 @@ def simulate(tm=1.0, td=2.0, ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.
                             print(f"{now:8.3f}  reservation minislot {seq + 1}: "
                                   f"link {candidate} attempts reservation for seq {request_seq} "
                                   "(scheduled)")
-                contenders = (
+                candidates = (
                     [assigned_link] if reservation_queues[assigned_link] else []
                 )
             else:
-                contenders = []
-                for candidate in LINK_IDS:
-                    if not reservation_queues[candidate]:
-                        continue
-                    request_seq = reservation_queues[candidate][0][0]
-                    request_key = (candidate, request_seq)
-                    retry_slot = retry_at_slot.get(request_key)
-                    attempts = retry_slot is None or slot_index >= retry_slot
-                    if attempts:
-                        if trace:
-                            action = (
-                                f"retries reservation for seq {request_seq} "
-                                "(backoff expired)"
-                                if retry_slot is not None
-                                else f"attempts reservation for seq {request_seq}"
-                            )
-                            print(f"{now:8.3f}  reservation minislot {seq + 1}: "
-                                  f"link {candidate} {action}")
-                        contenders.append(candidate)
+                candidates = list(LINK_IDS)
 
-            if len(contenders) == 1:
-                granted_link = contenders[0]
-                granted_seq, reason = reservation_queues[granted_link].popleft()
-                retry_at_slot.pop((granted_link, granted_seq), None)
-                data_queue.append((granted_link, granted_seq, reason))
-                reservation_successes += 1
-                if trace:
-                    print(f"{now:8.3f}  reservation minislot {seq + 1}: "
-                          f"link {granted_link} succeeds for seq {granted_seq}")
-            elif len(contenders) > 1:
-                reservation_collisions += 1
-                if trace:
-                    print(f"{now:8.3f}  reservation minislot {seq + 1}: "
-                          f"collision between links {contenders}")
-                for contender in contenders:
-                    request_seq = reservation_queues[contender][0][0]
-                    backoff = random_generator.randint(
-                        1, reservation_backoff_max
+            attempts = []
+            for candidate in candidates:
+                if not reservation_queues[candidate]:
+                    continue
+                request_seq, reason = reservation_queues[candidate][0]
+                retry_slot = retry_at_slot.get((candidate, request_seq))
+                if retry_slot is not None and seq < retry_slot:
+                    continue
+                reservation_queues[candidate].popleft()
+                attempts.append((candidate, request_seq, reason))
+                if reservation_mode == "slotted-aloha" and trace:
+                    action = (
+                        f"retries reservation for seq {request_seq} "
+                        "(backoff expired)"
+                        if retry_slot is not None
+                        else f"attempts reservation for seq {request_seq}"
                     )
-                    retry_at_slot[(contender, request_seq)] = slot_index + backoff
-                    if trace:
-                        print(f"{now:8.3f}  link {contender} backs off "
-                              f"{backoff} minislot(s), retries at minislot "
-                              f"{slot_index + backoff + 1}")
-            else:
-                reservation_idle_slots += 1
-                if trace:
-                    print(f"{now:8.3f}  reservation minislot {seq + 1}: idle")
+                    print(f"{now:8.3f}  reservation minislot {seq + 1}: "
+                          f"link {candidate} {action}")
 
-            slot_index += 1
             heapq.heappush(
                 event_queue,
-                (now + tm, RESERVATION_SLOT, 0, slot_index, 0),
+                (now + tm, RESERVATION_RESULT, 0, seq, tuple(attempts)),
+            )
+            heapq.heappush(
+                event_queue,
+                (now + tm, RESERVATION_SLOT, 0, seq + 1, 0),
             )
 
         start_next_data_transmission(now)
