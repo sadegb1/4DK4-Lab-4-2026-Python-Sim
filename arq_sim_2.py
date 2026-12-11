@@ -136,7 +136,7 @@ def simulate(tm=1.0, td=2.0, ws=11, wr=1, data_error_prob=0.0, ack_error_prob=0.
 
     for link_id in LINK_IDS:
         fill_send_window(link_id, 0.0)
-    heapq.heappush(event_queue, (0.0, RESERVATION_SLOT, 0, slot_index, 0))
+    heapq.heappush(event_queue, (tm, RESERVATION_SLOT, 0, slot_index, 0))
 
     now = 0.0
     while event_queue:
